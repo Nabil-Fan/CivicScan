@@ -27,9 +27,7 @@ CivicScan/
 ├── requirements.txt        # Dependensi pustaka spasial (mgwr, libpysal, spreg, esda, statsmodels)
 ├── PAPERS_REFERENCE.md     # 22 Paper ilmiah peer-reviewed acuan komparasi OLS vs GWR
 ├── data/
-│   ├── georgia_benchmark.csv              # Dataset benchmark akademik GWR (Fotheringham et al.)
-│   ├── urban_infrastructure_potholes.csv  # Data riil Chicago 311 Road Distress & Potholes
-│   └── raw/
+│   └── georgia_benchmark.csv  # Dataset benchmark akademik GWR (Fotheringham et al.)
 ├── results/
 │   ├── summary.json        # Ringkasan seluruh metrik komparasi untuk publikasi/laporan
 │   ├── spatial_points.json # Data titik spasial GeoJSON untuk peta Leaflet
@@ -61,13 +59,13 @@ pip install -r requirements.txt
 
 ## 📊 2. Dataset Riil yang Disertakan
 
-Sistem dilengkapi dua dataset riil siap pakai:
-1. **Georgia Socio-Economic & Civic Infrastructure Benchmark (Default)**:
-   - Sumber: US Census Bureau / Prof. Stewart Fotheringham (pencipta GWR).
-   - 159 observasi wilayah, koordinat UTM ($X, Y$), target capaian publik, prediktor kemiskinan dan demografi.
-2. **City of Chicago 311 Road Potholes Open Data**:
-   - Sumber: Chicago Data Portal (Department of Transportation / CDOT).
-   - Data riil aduan lubang jalan dan perbaikan jalan per wilayah komunitas.
+Sistem menggunakan satu dataset utama:
+
+**Georgia Socio-Economic & Civic Infrastructure Benchmark**:
+- Benchmark akademik GWR yang digunakan untuk membandingkan model regresi global OLS dengan Geographically Weighted Regression (GWR).
+- 159 observasi wilayah dengan koordinat $X, Y$.
+- Target: `PctBach`.
+- Prediktor: `PctPov`, `PctBlack`, dan `PctRural`.
 
 ---
 
@@ -82,7 +80,6 @@ python pipeline.py audit
 ```bash
 python pipeline.py run
 ```
-*(Bisa juga menggunakan flag dataset: `python pipeline.py run --dataset data/urban_infrastructure_potholes.csv`)*
 
 ### Menampilkan Tabel Ringkasan Komparasi:
 ```bash

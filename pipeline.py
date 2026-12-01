@@ -44,7 +44,6 @@ MODELS_PATH = RESULTS_DIR / "models.joblib"
 SUMMARY_PATH = RESULTS_DIR / "summary.json"
 
 DEFAULT_DATASET = DATA_DIR / "georgia_benchmark.csv"
-ALT_DATASET = DATA_DIR / "urban_infrastructure_potholes.csv"
 
 
 def ensure_dirs():
@@ -63,15 +62,6 @@ DATASET_SPECS = {
         "lat_lon": ["Latitude", "Longitud"],
         "id_col": "CountyName"
     },
-    "urban_infrastructure_potholes.csv": {
-        "name": "City of Chicago 311 Road Distress & Potholes Dataset (Open Data CDOT)",
-        "description": "Data riil laporan kerusakan jalan dan lubang jalan (potholes) dari Chicago Data Portal berdasarkan wilayah komunitas.",
-        "target": "total_pothole_reports",
-        "features": ["unique_blocks", "police_districts_served"],
-        "coords": ["X", "Y"],
-        "lat_lon": ["latitude", "longitude"],
-        "id_col": "community_area"
-    }
 }
 
 

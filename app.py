@@ -7,7 +7,6 @@ Endpoints:
 - /api/results        : Ringkasan hasil komparasi lengkap (summary.json)
 - /api/spatial-points : Titik koordinat spasial observasi untuk peta Leaflet
 - /api/predict        : Prediksi titik spasial (membandingkan OLS vs GWR lokal)
-- /api/switch-dataset : Mengganti dataset aktif (Georgia Benchmark / Chicago Potholes)
 - /api/papers         : Daftar 22 paper ilmiah acuan
 """
 from __future__ import annotations
@@ -194,30 +193,6 @@ def download_latex():
     if not tex_path.exists():
         abort(404)
     return send_file(tex_path, as_attachment=True, download_name="ols_vs_gwr_table.tex")
-
-
-@app.route("/api/switch-dataset", methods=["POST"])
-def switch_dataset():
-    data = request.get_json(silent=True) or {}
-    dataset_name = data.get("dataset", "georgia")
-    
-    if dataset_name == "chicago":
-        target_path = P.ALT_DATASET
-    else:
-        target_path = P.DEFAULT_DATASET
-
-    if not target_path.exists():
-        return jsonify(error=f"Berkas dataset {target_path.name} tidak ditemukan."), 404
-
-    try:
-        engine = P.SpatialRegressionEngine(data_path=target_path)
-        engine.run_all()
-        # Invalidate cache
-        _cache["mtime"] = None
-        _cache["bundle"] = None
-        return jsonify(success=True, message=f"Dataset berhasil diganti ke: {target_path.name}")
-    except Exception as e:
-        return jsonify(error=f"Gagal memuat dataset: {str(e)}"), 500
 
 
 @app.route("/api/predict", methods=["POST"])

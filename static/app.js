@@ -34,15 +34,7 @@
     PctPov: "Tingkat Kemiskinan Warga (%)",
     PctRural: "Wilayah Pedesaan / Pelosok (%)",
     PctBlack: "Persentase Penduduk Minoritas (%)",
-    TotPop90: "Total Populasi Penduduk",
-    
-    // Chicago Potholes
-    total_pothole_reports: "Jumlah Aduan Lubang Jalan",
-    unique_blocks: "Jumlah Titik/Blok Jalan Rusak",
-    police_districts_served: "Cakupan Distrik Layanan",
-    road_distress_index: "Indeks Keparahan Kerusakan Jalan",
-    complaint_density: "Kerapatan Aduan Warga",
-    infrastructure_load: "Beban Beban Infrastruktur"
+    TotPop90: "Total Populasi Penduduk"
   };
 
   const FRIENDLY_LAYERS = {
