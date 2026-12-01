@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+ENV/
+.venv/
+.DS_Store
+*.swp
+*~
+
+# Frontend Node & Vite
+node_modules/
+frontend/node_modules/
+.npm/
