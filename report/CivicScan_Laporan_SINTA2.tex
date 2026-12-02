@@ -1,0 +1,499 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[indonesian]{babel}
+\usepackage{mathptmx}
+\usepackage{geometry}
+\geometry{left=2.5cm,right=2.5cm,top=2.5cm,bottom=2.5cm}
+
+\usepackage{graphicx}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{tabularx}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{hyperref}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric}
+\usepackage{setspace}
+\usepackage{microtype}
+\usepackage{titlesec}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=black,
+  citecolor=blue!60!black,
+  urlcolor=blue!60!black,
+  pdftitle={CivicScan: Komparasi OLS dan GWR pada Data Spasial Pendidikan Tinggi AS},
+  pdfauthor={Tim Proyek Machine Learning Informatika UNS}
+}
+
+\captionsetup{font=small,labelfont=bf}
+\titleformat{\section}{\large\bfseries}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.5em}{}
+
+\begin{document}
+
+% =========================================================================
+% HALAMAN SAMPUL (MENYESUAIKAN FORMAT RESMI PRODI INFORMATIKA UNS)
+% =========================================================================
+\hypersetup{pageanchor=false}
+\begin{titlepage}
+\centering
+\vspace*{0.4cm}
+
+{\large\bfseries LAPORAN PROYEK MACHINE LEARNING\par}
+\vspace{0.7cm}
+
+{\Large\bfseries CivicScan: Komparasi \textit{Ordinary Least Squares} (OLS) dan \textit{Geographically Weighted Regression} (GWR) pada Data Spasial\par}
+
+\vspace{1.2cm}
+\includegraphics[width=5.0cm]{figures/logo_uns.png}
+\vspace{1.2cm}
+
+\begin{minipage}{0.68\textwidth}
+\normalsize
+{\centering Anggota Tim :\par}\vspace{0.5em}
+\centering
+\begin{tabular}{@{}r@{\hspace{0.5em}}l@{\hspace{2.2em}}l@{}}
+1. & Zendinan Okbah Hasan   & (L0124126) \\
+2. & Mufti Faris Murtadho   & (L0124133) \\
+3. & Muhamad Nabil Fannani  & (L0124135) \\
+4. & Rafy Dhia Najmi Ilham  & (L0124140) \\
+5. & Revan Alifian Zhafran  & (L0124154) \\
+\end{tabular}
+\end{minipage}
+
+\vspace{1.3cm}
+{\normalsize
+Dosen :\\[0.4em]
+Dr. Shaifudin Zuhdi, M.Kom., M.Cs.\par
+}
+
+\vfill
+{\normalsize\bfseries
+PROGRAM STUDI INFORMATIKA\\[0.3em]
+FAKULTAS TEKNOLOGI INFORMASI DAN SAINS DATA\\[0.3em]
+UNIVERSITAS SEBELAS MARET SURAKARTA\\[0.3em]
+2026\par}
+\vspace*{0.2cm}
+\end{titlepage}
+\hypersetup{pageanchor=true}
+\setcounter{page}{1}
+
+% =========================================================================
+% HALAMAN JUDUL ARTIKEL & ABSTRAK (GAYA ARTIKEL ILMIAH SINTA 2 / IMRAD)
+% =========================================================================
+\onehalfspacing
+
+\begin{center}
+{\Large\bfseries Komparasi \textit{Ordinary Least Squares} dan \textit{Geographically Weighted Regression} Berbasis Implementasi Aljabar Matriks Mandiri pada Pemodelan Capaian Pendidikan Tinggi Spasial\par}
+\vspace{0.6em}
+{\small Zendinan Okbah Hasan$^{1}$, Mufti Faris Murtadho$^{1}$, Muhamad Nabil Fannani$^{1}$, Rafy Dhia Najmi Ilham$^{1}$, Revan Alifian Zhafran$^{1}$, Shaifudin Zuhdi$^{1}$}\\[0.2em]
+{\footnotesize $^{1}$Program Studi Informatika, Fakultas Teknologi Informasi dan Sains Data, Universitas Sebelas Maret, Surakarta 57126, Indonesia}
+\end{center}
+
+\vspace{0.4em}
+\noindent\rule{\textwidth}{0.6pt}
+
+\begin{abstract}
+\noindent Regresi linier global atau \textit{Ordinary Least Squares} (OLS) mengasumsikan hubungan antarvariabel seragam di seluruh lokasi geografis. Asumsi stasioneritas ini kerap dilanggar pada data wilayah sehingga menghasilkan bias autokorelasi residual serta prediksi yang tidak realistis di wilayah ekstrem. Penelitian ini membandingkan kinerja OLS global dan \textit{Geographically Weighted Regression} (GWR) dalam memodelkan persentase lulusan sarjana (\texttt{Pct\_Bachelor\_Degree}) sebagai fungsi dari kemiskinan (\texttt{Pct\_Poverty}), indeks ruralitas resmi USDA 2023 (\texttt{Rurality\_Score}), dan tingkat pengangguran (\texttt{Unemployment\_Rate}). Studi memperluas tolok ukur klasik 159 kabupaten Georgia menjadi $3.097$ kabupaten di 47 negara bagian daratan Amerika Serikat dan District of Columbia setelah menyaring wilayah transisi kode FIPS dan populasi dewasa $< 200$ jiwa. Seluruh modul estimasi, seleksi \textit{bandwidth} \textit{Golden Section} berbasis $\mathrm{AICc}$, audit \textit{Local Condition Number} (CN) melalui dekomposisi nilai singular (SVD), uji permutasi Moran's I, uji ANOVA, dan \textit{5-Fold Spatial Block Cross-Validation} (CV) dibangun mandiri menggunakan NumPy dan Pandas tanpa memanggil pustaka regresi spasial eksternal. Hasil pengujian menunjukkan GWR dengan kernel \textit{Adaptive Bi-square} ($b^* = 127$ tetangga) menaikkan $R^2$ dari $0,3303$ menjadi $0,5728$, menurunkan $\mathrm{AICc}$ sebesar $858,65$ poin, menghilangkan enam prediksi negatif OLS (hingga $-7,50\%$), serta mereduksi Moran's I residual sebesar $78,4\%$ ($0,3126 \rightarrow 0,0675$). Pada evaluasi \textit{out-of-sample} \textit{Spatial 5-Fold CV}, GWR mempertahankan RMSE lebih rendah ($8,131$ berbanding $8,435$), sementara $100\%$ titik memenuhi batas stabilitas numerik ($\mathrm{CN}_{\max} = 28,88 < 30$). Pengujian sensitivitas menggunakan kode diskrit \texttt{RUCC\_2023} menghasilkan pola keunggulan yang konsisten ($\Delta \mathrm{AICc} = -670,62$).
+
+\vspace{0.5em}
+\noindent\textbf{Kata Kunci:} Autokorelasi Spasial, \textit{Geographically Weighted Regression}, Kolinearitas Lokal, \textit{Ordinary Least Squares}, \textit{Spatial Block Cross-Validation}.
+\end{abstract}
+
+\begin{center}
+\textbf{\textit{Abstract}}
+\end{center}
+{\small\noindent\textit{Global Ordinary Least Squares (OLS) regression assumes that parameter relationships remain constant across geographic space. When applied to regional socio-economic data, this stationarity assumption is frequently violated, causing spatially clustered residuals and implausible out-of-bound predictions. This study compares global OLS against Geographically Weighted Regression (GWR) in modeling county-level bachelor's degree attainment (\texttt{Pct\_Bachelor\_Degree}) using poverty rates (\texttt{Pct\_Poverty}), composite 2023 USDA rurality scores (\texttt{Rurality\_Score}), and unemployment rates (\texttt{Unemployment\_Rate}). Extending the classic 159-county Georgia benchmark, we curate 3,097 contiguous U.S. counties across 47 states and Washington, D.C., after removing FIPS-transition regions and micro-counties with fewer than 200 adults. All estimators, AICc-based Golden Section bandwidth optimization, SVD local condition number (CN) diagnostics, Moran's I permutation tests, ANOVA F-tests, and 5-fold spatial block cross-validation (CV) are implemented from scratch in NumPy and Pandas without black-box econometric libraries. With an adaptive bi-square kernel ($b^* = 127$ neighbors), GWR raises $R^2$ from $0.3303$ to $0.5728$, reduces AICc by $858.65$ points, eliminates six impossible negative OLS predictions (down to $-7.50\%$), and cuts residual Moran's I by $78.4\%$ ($0.3126$ to $0.0675$). Under out-of-sample 5-fold spatial block CV, GWR achieves lower RMSE ($8.131$ vs. $8.435$) while maintaining all local condition numbers below $30$ ($\mathrm{CN}_{\max} = 28.88$). Sensitivity analysis replacing the composite index with raw discrete USDA \texttt{RUCC\_2023} codes yields consistent model rankings ($\Delta \mathrm{AICc} = -670.62$).}}
+
+\vspace{0.4em}
+\noindent\textit{\textbf{Keywords:} Geographically Weighted Regression, Local Collinearity, Ordinary Least Squares, Spatial Autocorrelation, Spatial Block Cross-Validation.}
+
+\noindent\rule{\textwidth}{0.6pt}
+
+% =========================================================================
+% 1. PENDAHULUAN
+% =========================================================================
+\section{Pendahuluan}
+
+Pemodelan regresi pada data teritorial sering memperlakukan setiap pengamatan sebagai unit yang saling bebas dan identik (\textit{independent and identically distributed}, i.i.d.). Pada praktiknya, fenomena sosial, demografi, dan infrastruktur jarang tersebar secara acak dalam ruang. Pengamatan yang berdekatan cenderung memiliki kemiripan karakteristik maupun faktor eksternal tak teramati dibandingkan wilayah yang berjauhan, sebagaimana dirumuskan dalam Hukum Pertama Geografi oleh Tobler \cite{tobler1970}. Ketika relasi antara variabel prediktor dan respons berubah menurut lokasi geografis, kondisi ini disebut sebagai non-stasioneritas spasial (\textit{spatial non-stationarity}).
+
+Penerapan \textit{Ordinary Least Squares} (OLS) pada data yang bersifat non-stasioner menghasilkan satu set parameter konstan nasional. Penyamarataan tersebut menimbulkan dua masalah utama: (1) residual model membentuk klaster geografis yang melanggar asumsi independensi galat, dan (2) prediksi pada daerah dengan kondisi sosioekonomi ekstrem menyimpang jauh dari realitas, bahkan keluar dari batas domain fisik seperti menghasilkan nilai persentase negatif \cite{brunsdon1996,fotheringham2002}. Untuk menjawab masalah tersebut, Brunsdon dkk. \cite{brunsdon1996} memperkenalkan \textit{Geographically Weighted Regression} (GWR), yang mengestimasi parameter lokal pada setiap titik pengamatan melalui pembobotan jarak berbasis kernel.
+
+Sejumlah studi komparasi telah mengonfirmasi keunggulan GWR dibandingkan OLS di beragam domain, antara lain pemodelan keselamatan lalu lintas dan infrastruktur jalan \cite{hadayeghi2010,gao2021,gomes2020}, keterangkutan transportasi perkotaan \cite{cardozo2012,mulley2014,du2006,zhao2005}, valuasi lingkungan dan kualitas air \cite{gao2011,tu2008,chasco2007,wang2020}, serta demografi regional \cite{bocquier2015,kusumaningrum2018}. Di luar studi kasus transportasi dan lingkungan tersebut, buku teks rujukan Fotheringham dkk. \cite{fotheringham2002} membakukan dataset sensus pendidikan tinggi pada $159$ kabupaten di Negara Bagian Georgia tahun 1990 (mengaitkan persentase sarjana dengan kemiskinan, proporsi penduduk kulit hitam, dan penduduk pedesaan) sebagai tolok ukur klasik pengajaran GWR.
+
+Meskipun tolok ukur Georgia tersebut banyak dirujuk, terdapat empat celah metodologis apabila ingin dievaluasi sebagai riset pembelajaran mesin modern:
+\begin{enumerate}
+  \item \textbf{Skala Pengamatan Terbatas:} Jumlah $n = 159$ hanya merepresentasikan satu negara bagian sehingga gagal menangkap perbedaan struktur regional lintas iklim ekonomi benua maupun efek perbatasan antarnegara bagian.
+  \item \textbf{Bias Proksi dan Kausalitas Terbalik:} Penggunaan proporsi kelompok rasial tertentu atau indeks ketimpangan Gini pada studi lanjutan berisiko memicu ambiguitas arah kausalitas, sebab keberadaan lulusan sarjana berpendapatan tinggi di suatu kota justru memperlebar indeks Gini kota tersebut.
+  \item \textbf{Ketiadaan Uji Generalisasi Tanpa Kebocoran Spasial:} Banyak komparasi OLS dan GWR hanya melaporkan kenaikan $R^2$ \textit{in-sample} tanpa menguji kinerja prediksi \textit{out-of-sample} menggunakan pemisahan blok spasial, sehingga rawan dikritik mengalami \textit{overfitting} parameter lokal \cite{paez2011}.
+  \item \textbf{Audit Stabilitas Numerik Lokal:} Uji \textit{Variance Inflation Factor} (VIF) global yang rendah tidak menjamin matriks lokal $(X^\top W_i X)$ bebas dari multikolinearitas pada jendela tetangga yang sempit \cite{oshan2019}.
+\end{enumerate}
+
+Penelitian ini mengatasi keempat celah tersebut dengan membangun proyek komparasi \textbf{CivicScan}. Kontribusi utama pekerjaan ini meliputi empat hal. Pertama, memperluas cakupan observasi menjadi $3.097$ kabupaten valid di daratan Amerika Serikat menggunakan data sensus ACS 5-Year 2022 \cite{census_acs2022} dan klasifikasi ruralitas USDA 2023 \cite{usda_rucc2023}, serta mengganti proksi yang rentan kausalitas terbalik menjadi tingkat pengangguran resmi (\texttt{Unemployment\_Rate}). Kedua, mengimplementasikan seluruh algoritma prapemrosesan proyeksi peta, regresi OLS, optimasi \textit{bandwidth} GWR, perhitungan \textit{Effective Number of Parameters} (ENP), audit SVD \textit{Local Condition Number}, Moran's I permutasi, dan \textit{5-Fold Spatial Block CV} murni di atas NumPy dan Pandas tanpa pustaka regresi spasial siap pakai (\textit{black-box}) seperti \texttt{mgwr}, \texttt{scikit-learn}, atau \textit{statsmodels}. Ketiga, menyajikan strategi kontraksi matriks terstruktur yang terinspirasi dari prinsip skalabilitas \textit{FastGWR} \cite{li2020} agar kalibrasi penuh pada $n = 3.097$ selesai dalam hitungan detik. Keempat, menyediakan pembahasan terbuka mengenai batas berlakunya GWR, termasuk analisis kenaikan skor BIC, kesenjangan antara evaluasi \textit{in-sample} dan \textit{spatial CV}, serta pembalikan tanda koefisien pada sebagian kecil klaster lokal.
+
+% =========================================================================
+% 2. METODE PENELITIAN
+% =========================================================================
+\section{Metode Penelitian}
+
+\subsection{Kerangka Kerja dan Arsitektur Sistem}
+Alur pemrosesan dan pengujian model dibagi ke dalam tiga modul mandiri di dalam paket \texttt{spatial\_\-gwr\_\-ml}: (1) \texttt{preprocess\_\-data.py} untuk integrasi data lintas sumber, proyeksi koordinat planar, dan penyaringan anomali populasi mikro; (2) \texttt{spatial\_\-models.py} yang memuat kelas \texttt{OLSRegressor}, \texttt{GWRRegressor}, diagnostik autokorelasi serta kolinearitas lokal, dan validator \textit{Spatial Block CV}; serta (3) \texttt{run\_\-experiment.py} untuk orkestrasi eksperimen utama dan uji sensitivitas. Diagram alir kerangka kerja disajikan pada Gambar~\ref{fig:workflow}.\par
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  node distance=0.55cm and 0.6cm,
+  box/.style={rectangle, rounded corners=3pt, draw=black!70, fill=gray!5, text width=3.45cm, minimum height=1.05cm, align=center, font=\footnotesize},
+  arr/.style={-{Latex[length=2.2mm]}, thick, black!75}
+]
+  \node[box] (raw) {\textbf{1. Integrasi Data}\\ACS 2022 + RUCC 2023\\Gazetteer 2023 ($3.222 \rightarrow 3.097$)};
+  \node[box, right=of raw] (proj) {\textbf{2. Proyeksi \& Hygiene}\\Albers \texttt{EPSG:5070} (meter)\\Filter Adult Pop $\ge 200$};
+  \node[box, right=of proj] (ols) {\textbf{3. Audit \& OLS Global}\\VIF Global $< 5$\\$\hat{\beta}_{\mathrm{OLS}}, R^2, \mathrm{AICc}, \mathrm{JB}$};
+
+  \node[box, below=0.8cm of ols] (gwr) {\textbf{4. Kalibrasi GWR}\\Adaptive Bi-square\\Golden Section $\mathrm{AICc}$};
+  \node[box, left=of gwr] (diag) {\textbf{5. Diagnostik Spasial}\\Moran's I ($999$ perm.)\\ANOVA $F$-test \& Local CN};
+  \node[box, left=of diag] (cv) {\textbf{6. Validasi Ketahanan}\\5-Fold Spatial Block CV\\Sensitivitas \texttt{RUCC\_2023}};
+
+  \draw[arr] (raw) -- (proj);
+  \draw[arr] (proj) -- (ols);
+  \draw[arr] (ols) -- (gwr);
+  \draw[arr] (gwr) -- (diag);
+  \draw[arr] (diag) -- (cv);
+\end{tikzpicture}
+\caption{Kerangka kerja eksperimen komparasi OLS Global dan GWR Lokal dari tahap prapemrosesan hingga validasi ketahanan.}
+\label{fig:workflow}
+\end{figure}
+
+\subsection{Sumber Data, Keselarasan Periode, dan Pembersihan Data}
+Dataset penelitian disusun dari tiga sumber otoritatif pemerintah Amerika Serikat dengan rincian pada Tabel~\ref{tab:datasources}. Data pendidikan tinggi (\texttt{Pct\_Bachelor\_Degree}), kemiskinan federal (\texttt{Pct\_Poverty}), dan tingkat pengangguran (\texttt{Unemployment\_Rate}) bersumber dari survei \textit{U.S. Census Bureau American Community Survey} (ACS) 5-Year Estimates 2018--2022 yang seluruhnya memiliki jendela survei konsisten. Indeks ruralitas (\texttt{Rurality\_Score}) dan kode diskrit \texttt{RUCC\_2023} bersumber dari USDA \textit{Economic Research Service} rilis 2023, sedangkan koordinat titik tengah geografis (\textit{centroid}) diambil dari \textit{2023 National Counties Gazetteer} \cite{census_acs2022,usda_rucc2023}.
+
+\begin{table}[H]
+\centering
+\caption{Rincian Berkas Data Mentah dan Peran Variabel dalam Model}
+\label{tab:datasources}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}llXl@{}}
+\toprule
+\textbf{Sumber Data \& Tabel} & \textbf{Periode} & \textbf{Variabel Ekstraksi} & \textbf{Peran Model} \\
+\midrule
+Census ACS 5-Year (\texttt{B15003}) & 2018--2022 & \texttt{Pct\_Bachelor\_Degree} (\%) & Target ($Y$) \\
+Census ACS 5-Year (\texttt{C17002}) & 2018--2022 & \texttt{Pct\_Poverty} (\%) & Prediktor ($X_1$) \\
+USDA ERS \& \texttt{cwimpy/rurality} & 2023       & \texttt{Rurality\_Score} ($0$--$100$), \texttt{RUCC\_2023} ($1$--$9$) & Prediktor ($X_2$) / Sensitivitas \\
+Census ACS 5-Year (\texttt{B23025}) & 2018--2022 & \texttt{Unemployment\_Rate} (\%) & Prediktor ($X_3$) \\
+Census National Gazetteer & 2023       & \texttt{Latitude}, \texttt{Longitude} $\rightarrow (u_i, v_i)$ & Matriks Jarak Euclidean \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Penggabungan data menggunakan kunci identifikasi federal lima digit (\texttt{FIPS\_Code}). Dari $3.222$ baris data pendidikan awal, wilayah di luar daratan utama (Alaska, Hawaii, Puerto Rico, serta wilayah teritori) dikeluarkan sehingga tersisa $3.100$ kabupaten. Selama proses penggabungan FIPS 2022 dengan klasifikasi USDA 2023, $9$ entitas \textit{Planning Regions} di Negara Bagian Connecticut tidak memiliki padanan langsung karena transisi administratif tahun 2022--2023, sehingga seluruh wilayah analisis akhir mencakup \textbf{47 negara bagian daratan dan District of Columbia} ($48$ yurisdiksi). Selanjutnya diterapkan filter kebersihan data (\textit{data hygiene}) guna menghilangkan distorsi persentase rasio pada populasi sangat kecil ($\text{Adult\_Pop\_25plus} < 200$ jiwa). Filter ini membuang tepat tiga kabupaten mikro di Texas, yaitu Loving County ($63$ jiwa), Kenedy County ($87$ jiwa), dan King County ($160$ jiwa), sehingga ukuran sampel akhir bersih adalah $N = 3.097$ kabupaten.
+
+Untuk memastikan perhitungan jarak spasial tidak mengalami distorsi skala lintang-bujur di belahan bumi utara, koordinat geodetik $(\phi, \lambda)$ diproyeksikan langsung melalui persamaan analitis \textit{Conus Albers Equal-Area Conic} (\texttt{EPSG:5070}, datum GRS80, paralel standar $\phi_1 = 29{,}5^\circ$, $\phi_2 = 45{,}5^\circ$, origin $\phi_0 = 23{,}0^\circ$, $\lambda_0 = -96{,}0^\circ$) menjadi pasangan koordinat kartesian datar $(u_i, v_i)$ dalam satuan meter.
+
+\begin{table}[H]
+\centering
+\caption{Statistik Deskriptif dan Korelasi Pearson pada Dataset Bersih ($N = 3.097$ Kabupaten)}
+\label{tab:descstats}
+\footnotesize
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+\textbf{Variabel} & \textbf{Mean} & \textbf{Std. Dev.} & \textbf{Min} & \textbf{Median} & \textbf{Max} & \textbf{Korelasi $r$ dgn $Y$} \\
+\midrule
+\texttt{Pct\_Bachelor\_Degree} ($Y$, \%) & 23,446 & 10,036 & 5,16 & 20,88 & 78,87 & 1,0000 \\
+\texttt{Pct\_Poverty} ($X_1$, \%)        & 14,395 & 5,998  & 1,60 & 13,45 & 55,78 & $-0,4515$ \\
+\texttt{Rurality\_Score} ($X_2$, 0--100) & 54,511 & 22,760 & 9,00 & 57,00 & 96,00 & $-0,4365$ \\
+\texttt{Unemployment\_Rate} ($X_3$, \%)  & 4,895  & 2,412  & 0,00 & 4,62  & 31,99 & $-0,2317$ \\
+\texttt{RUCC\_2023} (diskrit 1--9)       & 5,232  & 2,925  & 1,00 & 6,00  & 9,00  & $-0,4330$ \\
+Populasi Total (jiwa)                   & 105.037 & 335.059 & 384 & 25.895 & 9.936.690 & -- \\
+Populasi Dewasa 25+ (jiwa)              & 71.867 & 230.073 & 315 & 18.279 & 6.909.650 & -- \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\subsection{Formulasi Matematis Model Global (OLS)}
+Model OLS memprediksi nilai target $y_i$ dari matriks desain $X \in \mathbb{R}^{N \times p}$ (dengan $p = k + 1 = 4$ mencakup intersep dan tiga prediktor) menggunakan vektor koefisien global konstan $\beta$:
+\begin{equation}
+y_i = \beta_0 + \sum_{k=1}^{3} \beta_k x_{ik} + \varepsilon_i, \qquad \hat{\beta}_{\mathrm{OLS}} = (X^\top X)^{-1} X^\top y.
+\end{equation}
+Signifikansi parsial setiap koefisien diukur lewat statistik uji-$t$, yakni $t_j = \hat{\beta}_j / \sqrt{\hat{\sigma}^2 [(X^\top X)^{-1}]_{jj}}$ dengan $\hat{\sigma}^2 = \mathrm{RSS}/(N-p)$, sedangkan uji distribusi kenormalan residual diukur menggunakan uji \textit{Jarque-Bera}.
+
+\subsection{Formulasi Matematis Model Lokal (GWR)}
+Model GWR melonggarkan asumsi keseragaman parameter sehingga setiap lokasi kabupaten $i$ berkoordinat $(u_i, v_i)$ memperoleh persamaan lokal tersendiri:
+\begin{equation}
+y_i = \beta_0(u_i, v_i) + \sum_{k=1}^{3} \beta_k(u_i, v_i) x_{ik} + \varepsilon_i.
+\end{equation}
+Vektor parameter pada titik ke-$i$ diestimasi dengan metode \textit{Weighted Least Squares} (WLS) lokal:
+\begin{equation}
+\hat{\beta}(u_i, v_i) = \left[ X^\top W(u_i, v_i) X \right]^{-1} X^\top W(u_i, v_i) y,
+\end{equation}
+dengan $W(u_i, v_i) = \mathrm{diag}(w_{i1}, w_{i2}, \dots, w_{iN})$ adalah matriks pembobot spasial. Karena kepadatan wilayah kabupaten Amerika Serikat tidak merata antara pesisir timur yang rapat dan kawasan barat yang jarang, dipilih fungsi kernel \textbf{\textit{Adaptive Bi-square}} sesuai anjuran literatur \cite{fotheringham2002,kusumaningrum2018}:
+\begin{equation}
+w_{ij} = \begin{cases}
+\left( 1 - \left(\dfrac{d_{ij}}{h_i(b)}\right)^2 \right)^2, & \text{jika } d_{ij} < h_i(b), \\
+0, & \text{jika } d_{ij} \ge h_i(b),
+\end{cases}
+\end{equation}
+di mana $d_{ij} = \sqrt{(u_i - u_j)^2 + (v_i - v_j)^2}$ dan $h_i(b)$ merupakan jarak dari titik $i$ ke tetangga terdekat ke-$b$. Nilai $b^*$ dioptimasi menggunakan algoritma \textit{Golden Section Search} untuk meminimalkan \textit{Corrected Akaike Information Criterion} ($\mathrm{AICc}$) versi Fotheringham dkk. \cite{fotheringham2002,oshan2019}:
+\begin{equation}
+\mathrm{AICc} = 2N \ln(\hat{\sigma}_{\mathrm{ML}}) + N \ln(2\pi) + N \left( \frac{N + \mathrm{tr}(S)}{N - 2 - \mathrm{tr}(S)} \right),
+\end{equation}
+di mana $\hat{\sigma}_{\mathrm{ML}} = \sqrt{\mathrm{RSS}/N}$ dan jejak matriks proyeksi (\textit{hat matrix}) $\mathrm{tr}(S) = \sum_{i=1}^N x_i^\top (X^\top W_i X)^{-1} x_i w_{ii}$ menyatakan derajat bebas atau \textit{Effective Number of Parameters} ($\mathrm{ENP}$). Agar komputasi berulang pada $N=3.097$ tidak menimbulkan alokasi memori $O(N^2 p^2)$, perkalian $X^\top W_i X$ dirumuskan ulang melalui kontraksi matriks BLAS dua dimensi antara matriks bobot $W \in \mathbb{R}^{N \times N}$ dengan matriks hasil kali luar terpipihkan $\mathbf{XX}_{\mathrm{flat}} \in \mathbb{R}^{N \times p^2}$ terinspirasi konsep vektorisasi skala besar Li dkk. \cite{li2020}.
+
+\subsection{Protokol Diagnostik dan Validasi Berlapis}
+Lima uji diagnostik berikut dijalankan secara otomatis untuk memastikan validitas statistika dan ketahanan model:
+\begin{enumerate}
+  \item \textbf{Audit Multikolinearitas Global \& Lokal:} Global diukur memakai $\mathrm{VIF}_k = 1/(1 - R_k^2)$. Lokal diukur di setiap kabupaten $i$ dengan menstandarisasi kolom matriks desain berbobot $\tilde{X}_i = \mathrm{norm}(\sqrt{W_i} X)$ lalu menghitung \textit{Local Condition Number} lewat dekomposisi SVD, $\mathrm{CN}_i = \sigma_{\max}(\tilde{X}_i) / \sigma_{\min}(\tilde{X}_i)$. Nilai $\mathrm{CN}_i < 30$ menandakan estimasi lokal bebas dari instabilitas kolinearitas \cite{belsley1991,oshan2019}.
+  \item \textbf{Uji Autokorelasi Spasial Moran's I:} Menggunakan $k=6$ tetangga terdekat dengan normalisasi baris ($W_{\mathrm{KNN}}$) dan $999$ kali permutasi acak Monte Carlo untuk menghitung $z$-score serta $p$-value empiris pada residual OLS maupun GWR.
+  \item \textbf{Uji Signifikansi ANOVA $F$-Test:} Menguji apakah penurunan jumlah kuadrat galat GWR dibandingkan OLS signifikan secara statistik melalui rasio $F = [(\mathrm{RSS}_{\mathrm{OLS}} - \mathrm{RSS}_{\mathrm{GWR}})/\nu_1] / [\mathrm{RSS}_{\mathrm{GWR}}/\nu_2]$, dengan $\nu_1 = \mathrm{df}_{\mathrm{OLS}} - (N - \mathrm{tr}(S))$ dan $\nu_2 = N - \mathrm{tr}(S)$.
+  \item \textbf{\textit{5-Fold Spatial Block Cross-Validation}:} Pembagian acak biasa (\textit{random split}) pada data spasial menimbulkan kebocoran informasi karena titik uji di sebelah titik latih memiliki karakteristik identik. Oleh karena itu, seluruh $3.097$ koordinat dipartisi ke dalam $K=5$ blok wilayah terpisah secara geografis memakai klasterisasi K-Means. Pada setiap lipatan, model dilatih pada $4$ blok dan dievaluasi RMSE, MAE, serta $R^2_{\mathrm{CV}}$ pada $1$ blok yang dihilangkan seluruhnya.
+  \item \textbf{Uji Sensitivitas Variabel (\texttt{RUCC\_2023}):} Menjalankan ulang seluruh eksperimen dengan mengganti indeks komposit \texttt{Rurality\_\-Score} menjadi kode diskrit resmi USDA \texttt{RUCC\_2023} guna memverifikasi apakah temuan komparasi tetap stabil.
+\end{enumerate}
+
+% =========================================================================
+% 3. HASIL DAN PEMBAHASAN
+% =========================================================================
+\section{Hasil dan Pembahasan}
+
+\subsection{Audit Multikolinearitas Global}
+Pemeriksaan awal menunjukkan seluruh prediktor memiliki kolinearitas global rendah, yaitu \texttt{Pct\_\-Poverty} ($\mathrm{VIF} = 1,599$), \texttt{Unemployment\_\-Rate} ($\mathrm{VIF} = 1,538$), dan \texttt{Rurality\_\-Score} ($\mathrm{VIF} = 1,090$). Korelasi berpasangan tertinggi terdapat antara kemiskinan dan pengangguran ($r = 0,5657$), masih jauh di bawah batas kritis multikolinearitas ($\mathrm{VIF} < 5$).
+
+\subsection{Perbandingan Kinerja Global OLS dan Lokal GWR}
+Hasil perbandingan komprehensif antara model OLS global dan GWR lokal disajikan pada Tabel~\ref{tab:maincomp}. Seleksi bandwidth optimal \textit{Golden Section Search} konvergen pada $b^* = 127$ tetangga terdekat dengan nilai $\mathrm{ENP} = 248,92$ parameter efektif. Model GWR meningkatkan koefisien determinasi $R^2$ dari $0,3303$ menjadi $0,5728$ (naik $0,2425$ poin absolut atau $73,4\%$ secara relatif terhadap OLS) dan memangkas $\mathrm{RSS}$ dari $208.838,79$ menjadi $133.208,77$.
+
+\begin{table}[H]
+\centering
+\caption{Perbandingan Kinerja Keseluruhan Model Global OLS vs Model Lokal GWR ($N = 3.097$)}
+\label{tab:maincomp}
+\footnotesize
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{Metrik Evaluasi} & \textbf{Model Global (OLS)} & \textbf{Model Lokal (GWR)} & \textbf{Selisih ($\Delta$) / Keterangan} \\
+\midrule
+$R^2$ (Koefisien Determinasi) & 0,3303 & \textbf{0,5728} & $+0,2425$ ($+73,4\%$ relatif) \\
+Adjusted $R^2$                & 0,3296 & \textbf{0,5356} & $+0,2060$ \\
+AIC                           & 21.840,77 & \textbf{20.938,07} & $-902,70$ \\
+Corrected AIC ($\mathrm{AICc}$) & 21.840,79 & \textbf{20.982,14} & $\mathbf{-858,65}$ ($\Delta < -3$) \\
+BIC                           & \textbf{21.870,96} & 22.447,16 & $+576,20$ (lihat Subbab 3.5) \\
+Residual Sum of Squares ($\mathrm{RSS}$) & 208.838,79 & \textbf{133.208,77} & $-75.630,02$ \\
+Effective Parameters ($\mathrm{ENP}$) & 4,00 & 248,92 & $\mathrm{df}_{\mathrm{resid}} = 2.848,08$ \\
+Bandwidth Optimal ($b^*$)     & Global & $127,0$ (Adaptive) & Bi-square kernel \\
+RMSE / MAE \textit{In-Sample} & $8,212$ / $6,086$ & $\mathbf{6,558}$ / $\mathbf{4,825}$ & $-20,1\%$ RMSE \\
+RMSE / MAE Spatial 5-Fold CV  & $8,435$ / $6,275$ & $\mathbf{8,131}$ / $\mathbf{5,835}$ & $-3,60\%$ RMSE ($R^2_{\mathrm{CV}}: 0,343$) \\
+Moran's I Residual ($k=6$)    & $0,3126$ ($p=0,001$) & $\mathbf{0,0675}$ ($p=0,001$) & Reduksi klaster $-78,4\%$ \\
+Waktu Eksekusi Fitting        & $\mathbf{3,71\text{ ms}}$ & $1,01\text{ s}$ & Trade-off $272\times$ lebih lambat \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+Uji signifikansi ANOVA $F$-test menghasilkan $F = 6,602$ ($\nu_1 = 244,92$, $\nu_2 = 2.848,08$, $p < 0,0001$), membuktikan secara formal bahwa relasi antara variabel sosioekonomi dan kelulusan sarjana tidak stasioner di ruang geografis Amerika Serikat. Pola distribusi spasial simpangan prediksi ($\hat{y} - y$) diperlihatkan pada Gambar~\ref{fig:spatialmaps}. Pada panel (b), kesalahan model OLS menggumpal jelas: terlalu tinggi di sebagian sabuk selatan dan terlalu rendah tajam di koridor metropolitan Timur serta gugus pegunungan Colorado. Panel (c) menunjukkan model GWR menetralkan sebagian besar gumpalan regional tersebut secara konsisten di atas skala simetris $\pm 42$ poin.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/fig1_spatial_maps.png}
+\caption{Perbandingan peta spasial di 3.097 kabupaten AS: (a) kondisi observasi riil \% sarjana S1+, (b) simpangan model global OLS ($\hat{y}_{\mathrm{OLS}}-y$), dan (c) simpangan model lokal GWR ($\hat{y}_{\mathrm{GWR}}-y$) pada rentang warna simetris yang identik.}
+\label{fig:spatialmaps}
+\end{figure}
+
+Secara kuantitatif, Gambar~\ref{fig:predmoran} mempertegas dua keunggulan struktural GWR. Pada panel (a), persamaan garis lurus OLS melewati batas nol persen ketika bertemu kabupaten dengan tingkat kemiskinan di atas $45\%$, sehingga memicu enam prediksi negatif mustahil (antara $-0,70\%$ hingga $-7,50\%$), sementara prediksi GWR berada sepenuhnya dalam interval realistis $[0\%, 100\%]$. Pada panel (b), kemiringan regresi spasial Moran's I merosot $78,4\%$ dari $I = 0,3126$ ($z = 31,93$) pada OLS menjadi $I = 0,0675$ ($z = 6,65$) pada GWR.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/fig2_pred_and_moran.png}
+\caption{(a) Sebaran prediksi vs observasi OLS ($R^2 = 0,330$) dibanding GWR ($R^2 = 0,573$) beserta garis batas fisik $0\%$, dan (b) plot sebaran \textit{Spatial Lag Residual} ($k=6$) Moran's I yang menunjukkan penurunan kemiringan autokorelasi sebesar $78,4\%$.}
+\label{fig:predmoran}
+\end{figure}
+
+\subsection{Heterogenitas Koefisien Lokal dan Audit Stabilitas Numerik}
+Ringkasan estimasi koefisien global OLS dan sebaran kuantil lima angka koefisien lokal GWR dirangkum dalam Tabel~\ref{tab:coefs}. Pada tingkat nasional, OLS mendeteksi bahwa ketiga prediktor berpengaruh negatif signifikan ($p \le 0,0017$): setiap kenaikan $1\%$ tingkat kemiskinan berasosiasi dengan penurunan $0,5762$ poin persentase sarjana, skor ruralitas berasosiasi $-0,1632$ poin, dan pengangguran $-0,2381$ poin.
+
+\begin{table}[H]
+\centering
+\caption{Estimasi Koefisien Global OLS dan Sebaran 5-Number Summary Koefisien Lokal GWR}
+\label{tab:coefs}
+\footnotesize
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+\textbf{Variabel} & \textbf{OLS $\hat{\beta}$ (SE)} & \textbf{$p$-val OLS} & \textbf{GWR Min} & \textbf{GWR Q1} & \textbf{GWR Median} & \textbf{GWR Q3} & \textbf{GWR Max} \\
+\midrule
+Intersep              & $41,8004$ ($0,514$)  & $<0,0001$ & $23,924$ & $35,845$ & $\mathbf{40,327}$ & $45,267$ & $66,570$ \\
+\texttt{Pct\_Poverty} & $-0,5762$ ($0,031$)  & $<0,0001$ & $-1,772$ & $-0,570$ & $\mathbf{-0,312}$ & $-0,104$ & $+0,504$ \\
+\texttt{Rurality\_Score} & $-0,1632$ ($0,007$) & $<0,0001$ & $-0,550$ & $-0,256$ & $\mathbf{-0,197}$ & $-0,157$ & $+0,008$ \\
+\texttt{Unemployment\_Rate} & $-0,2381$ ($0,076$) & $0,0017$ & $-2,733$ & $-0,713$ & $\mathbf{-0,368}$ & $-0,106$ & $+1,374$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+Peta spasial pada Gambar~\ref{fig:heterogeneitycn}(a) menunjukkan mengapa nilai global tunggal menjadi tidak memadai: koefisien kemiskinan lokal ($\hat{\beta}_{\mathrm{Pov}}$) sangat curam di kantong pegunungan Colorado/New Mexico dan sebagian wilayah Timur ($\approx -1,5$), tetapi melandai mendekati nol bahkan berbalik positif ringan di beberapa wilayah Midwestern maupun wilayah kampus. Pembalikan tanda lokal di kantong terbatas ini wajar terjadi secara statistik karena GWR melakukan estimasi tanpa konstrain tanda pada jendela $127$ kabupaten yang homogen atau di daerah perguruan tinggi (di mana populasi mahasiswa berpendapatan rendah secara administratif tercatat sebagai rumah tangga miskin namun berkorelasi positif dengan tingkat kelulusan tinggi di sekitarnya). Untuk memastikan fluktuasi koefisien lokal tersebut bukan artefak kolinearitas, Gambar~\ref{fig:heterogeneitycn}(b) memperlihatkan distribusi hasil audit SVD \textit{Local Condition Number}: seluruh $3.097$ titik memiliki $\mathrm{CN}$ di rentang $[6,98; 28,88]$ dengan median $11,27$ dan $0,0\%$ melampaui ambang bahaya Belsley ($\mathrm{CN} \ge 30$).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/fig3_gwr_heterogeneity_cn.png}
+\caption{(a) Peta variasi lokal koefisien kemiskinan $\hat{\beta}_{\mathrm{Pov}}(u_i, v_i)$ di AS daratan, dan (b) histogram distribusi \textit{Local Condition Number} (CN) SVD yang seluruhnya berada di bawah batas kritis $30$.}
+\label{fig:heterogeneitycn}
+\end{figure}
+
+\subsection{Evaluasi Tingkat Wilayah, Rasio Kemenangan, dan Kasus Ekstrem}
+Berbeda dari laporan yang hanya menonjolkan contoh terbaik, evaluasi titik demi titik di seluruh $3.097$ kabupaten menunjukkan distribusi kemenangan sebagai berikut:
+\begin{itemize}
+  \item \textbf{GWR lebih presisi} ($\lvert e_{\mathrm{OLS}}\rvert - \lvert e_{\mathrm{GWR}}\rvert > 0,25$ poin): $1.891$ kabupaten ($61,1\%$).
+  \item \textbf{OLS lebih dekat} ($\lvert e_{\mathrm{GWR}}\rvert - \lvert e_{\mathrm{OLS}}\rvert > 0,25$ poin): $988$ kabupaten ($31,9\%$).
+  \item \textbf{Berimbang} (selisih galat absolut $\le 0,25$ poin): $218$ kabupaten ($7,0\%$).
+\end{itemize}
+Angka tersebut mengonfirmasi proposisi Bocquier dan Costa \cite{bocquier2015}: pada daerah dengan karakteristik rata-rata nasional (misalnya Fulton County, GA yang memiliki profil mirip garis rata-rata global), OLS berkinerja sebanding dengan GWR. Sebaliknya, pada kantong ekstrem atau klaster lokal non-stasioner sebagaimana dirinci pada Tabel~\ref{tab:extremecounties}, GWR menurunkan kesalahan secara nyata dan menghilangkan seluruh prediksi negatif. Selain Mellette County di Tabel~\ref{tab:extremecounties}, lima kabupaten lain yang diprediksi negatif oleh OLS (yakni Oglala Lakota SD $-7,50\%$ vs riil $8,15\%$, Todd SD $-6,53\%$ vs $14,74\%$, Ziebach SD $-5,14\%$ vs $14,87\%$, Corson SD $-4,43\%$ vs $17,16\%$, dan Sioux ND $-0,70\%$ vs $11,47\%$) seluruhnya pulih menjadi prediksi positif realistis antara $12,21\%$ hingga $15,56\%$ pada model GWR.
+
+\begin{table}[H]
+\centering
+\caption{Perbandingan Prediksi dan Simpangan ($\hat{y} - y$) di Enam Wilayah Representatif}
+\label{tab:extremecounties}
+\footnotesize
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lcrrrrrl@{}}
+\toprule
+\textbf{Kabupaten} & \textbf{RUCC} & \textbf{Riil (\%)} & \textbf{Pred OLS} & \textbf{Selisih OLS} & \textbf{Pred GWR} & \textbf{Selisih GWR} & \textbf{Reduksi Galat} \\
+\midrule
+Mellette County, SD  & 9 & 11,94 & $-5,77$ & $-17,71$ & 12,31 & $+0,37$  & $97,9\%$ lebih kecil \\
+Hinsdale County, CO  & 9 & 44,60 & 22,10   & $-22,50$ & 43,47 & $-1,13$  & $95,0\%$ lebih kecil \\
+Ouray County, CO     & 9 & 49,56 & 23,99   & $-25,57$ & 45,87 & $-3,69$  & $85,6\%$ lebih kecil \\
+Los Alamos County, NM & 6 & 69,67 & 29,91  & $-39,76$ & 48,23 & $-21,44$ & $46,1\%$ lebih kecil \\
+Falls Church city, VA & 1 & 78,87 & 36,93  & $-41,94$ & 50,06 & $-28,81$ & $31,3\%$ lebih kecil \\
+Fulton County, GA    & 1 & 57,05 & 30,89   & $-26,16$ & 30,78 & $-26,27$ & Setara ($-0,4\%$) \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\subsection{Validasi \textit{Spatial 5-Fold CV}, Uji Sensitivitas, dan Pembahasan Kritis}
+Pada Gambar~\ref{fig:cvsens}(a), pengujian \textit{out-of-sample} menggunakan \textit{5-Fold Spatial Block CV} menunjukkan GWR tetap mengungguli OLS pada skenario generalisasi paling ketat (RMSE turun dari $8,435$ menjadi $8,131$ atau $-3,60\%$; MAE turun dari $6,275$ menjadi $5,835$; $R^2_{\mathrm{CV}}$ naik dari $0,293$ ke $0,343$). Sementara pada panel (b), penggantian indikator komposit \texttt{Rurality\_Score} dengan kode resmi diskrit USDA \texttt{RUCC\_2023} tetap mempertahankan keunggulan GWR ($R^2$ naik $0,3189 \rightarrow 0,5387$, $\Delta \mathrm{AICc} = -670,62$, Moran's I turun $0,2883 \rightarrow 0,0805$, $\mathrm{CN}_{\max} = 21,69$), yang membuktikan hasil penelitian tidak bergantung pada rekayasa skor ruralitas komposit.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/fig4_cv_and_sensitivity.png}
+\caption{(a) Perbandingan galat prediksi \textit{in-sample} dan \textit{5-Fold Spatial Block CV}, serta (b) uji ketahanan model terhadap kode diskrit resmi USDA \texttt{RUCC\_2023}.}
+\label{fig:cvsens}
+\end{figure}
+
+Sebagai kajian komparatif yang objektif, tiga temuan anomali berikut perlu dijelaskan secara transparan agar tidak disalahartikan dalam evaluasi akademis:
+\begin{enumerate}
+  \item \textbf{Mengapa BIC GWR Lebih Tinggi $+576,20$ Sementara AICc Turun $-858,65$?} Nilai $\mathrm{BIC} = -2\ell + \mathrm{ENP}\ln(N)$ mengalikan $248,92$ parameter efektif GWR dengan $\ln(3.097) \approx 8,04$, memberikan penalti kompleksitas lebih dari $2.000$ poin. Dalam literatur pemodelan lokal \cite{fotheringham2002}, BIC dikenal terlalu konservatif untuk penaksir \textit{smoothing} non-parametrik spasial, sehingga seleksi bandwidth kanonikal menggunakan $\mathrm{AICc}$ dan divalidasi dengan \textit{Spatial CV}.
+  \item \textbf{Mengapa $R^2$ In-Sample ($57,3\%$) Lebih Besar daripada $R^2_{\mathrm{CV}}$ ($34,3\%$)?} Berbeda dari regresi global atau \textit{Random K-Fold}, pemblokiran klaster geografis penuh pada \textit{Spatial Block CV} menyembunyikan seluruh kabupaten inti di suatu wilayah uji. Akibatnya, saat memprediksi wilayah di tengah blok uji, GWR hanya boleh meminjam bobot dari tetangga lintas batas blok yang jaraknya berjauhan. Fakta ini memperlihatkan sifat bawaan GWR: GWR unggul dalam interpolasi struktur spasial lokal yang terkalibrasi, bukan ekstrapolasi jarak jauh ke daerah terisolasi tanpa data latih sekitar.
+  \item \textbf{Mengapa Moran's I Residual GWR Masih Memiliki $p = 0,001$?} Berbeda dari studi sampel kecil ($n < 300$) seperti Hadayeghi dkk. \cite{hadayeghi2010} yang sering memperoleh $p > 0,05$, pada ukuran sampel nasional $N = 3.097$, statistik uji permutasi memiliki daya deteksi tinggi sehingga efek autokorelasi residual yang sudah merosot tajam menjadi sangat lemah ($I = 0,0675$, turun $78,4\%$ dari OLS $0,3126$) tetap terdeteksi signifikan secara statistik ($z = 6,65$). Fenomena sisa tersebut juga menandakan adanya variabel non-ekonomi yang belum terukur (seperti keberadaan laboratorium riset nasional di Los Alamos atau klaster pemerintahan di Falls Church) serta pembatasan satu skala \textit{bandwidth} seragam ($b^* = 127$) untuk ketiga prediktor.
+\end{enumerate}
+
+Secara keseluruhan, hasil temuan ini konsisten dengan literatur acuan: lonjakan $R^2$ dan efisiensi $\mathrm{AICc}$ mengonfirmasi temuan empiris \cite{hadayeghi2010,cardozo2012,gao2011,kusumaningrum2018}, penurunan akurasi di klaster kampus sejalan dengan catatan heterogenitas lokal \cite{mennis2006,paez2011}, serta distribusi keunggulan $61,1\%$ wilayah memperkuat argumen Bocquier dan Costa \cite{bocquier2015} bahwa GWR paling bermanfaat ketika ketimpangan geografis memang terstruktur kuat.
+
+\subsection{Keterbatasan dan Implikasi Pengembangan}
+Selain tidak dapat diekstrapolasi langsung ke luar domain poligon 48 yurisdiksi daratan AS (seperti Alaska, Hawaii, atau negara lain tanpa kalibrasi ulang pada koordinat lokal), model GWR standar masih menggunakan satu lebar \textit{bandwidth} bersama untuk seluruh variabel bebas serta rentan terhadap asimetri bobot tepi pantai (\textit{edge effect}). Secara komputasi, meskipun vektorisasi BLAS mampu menekan waktu kalibrasi $N = 3.097$ ke kisaran $1,01$ detik, biaya $O(N^2)$ memori untuk matriks jarak penuh akan memerlukan mekanisme blok terpartisi atau \textit{Multiscale GWR} (MGWR) \cite{oshan2019,li2020} apabila jumlah titik mencapai skala ratusan ribu unit administratif.
+
+% =========================================================================
+% 4. KESIMPULAN DAN SARAN
+% =========================================================================
+\section{Kesimpulan dan Saran}
+
+Penelitian ini membandingkan kinerja regresi linier global OLS dan model lokal GWR yang dibangun seluruhnya dari nol menggunakan aljabar matriks NumPy terhadap $3.097$ kabupaten di Amerika Serikat (Census ACS 2022 dan USDA RUCC 2023). Hasil eksperimen menyimpulkan tiga temuan pokok:
+\begin{enumerate}
+  \item Model Lokal GWR ($b^* = 127$, \textit{Adaptive Bi-square Kernel}) secara statistik mengungguli Model Global OLS dengan meningkatkan $R^2$ dari $0,3303$ menjadi $0,5728$, menurunkan $\mathrm{AICc}$ sebesar $858,65$ poin, lolos uji ANOVA ($F = 6,602, p < 0,0001$), mereduksi Moran's I residual sebesar $78,4\%$ ($0,3126 \rightarrow 0,0675$), dan memulihkan enam prediksi negatif mustahil OLS menjadi nilai realistis.
+  \item Melalui validasi \textit{5-Fold Spatial Block CV}, GWR tetap menghasilkan kesalahan luar-sampel lebih kecil dibandingkan OLS (RMSE $8,131$ berbanding $8,435$), lulus audit stabilitas kolinearitas lokal di seluruh kabupaten ($\mathrm{CN}_{\max} = 28,88 < 30$), serta konsisten saat diuji sensitivitas memakai kode resmi diskrit USDA \texttt{RUCC\_2023} ($\Delta \mathrm{AICc} = -670,62$).
+  \item Keunggulan GWR tidak bersifat mutlak di semua titik: model lokal lebih akurat di $61,1\%$ kabupaten terutama pada daerah berkarakter ekstrem, sementara OLS sebanding atau sedikit lebih dekat di $38,9\%$ wilayah sisanya yang dekat dengan garis tren nasional. Kedua model tetap memiliki galat tinggi di kota berbasis konsentrasi riset/pemerintahan (misalnya Falls Church, VA dan Los Alamos, NM) karena variabel spasial non-ekonomi belum tercakup.
+\end{enumerate}
+
+Untuk penelitian selanjutnya, disarankan melakukan tiga pengembangan terarah: (1) memperluas model ke \textit{Multiscale GWR} (MGWR) guna mengizinkan \textit{bandwidth} spesifik per variabel; (2) menambahkan prediktor jarak ke perguruan tinggi dan sentra R\&D federal guna menangkap residu lokal pada klaster berpendidikan tinggi; serta (3) mengadaptasi kerangka prapemrosesan dan komputasi NumPy mandiri ini pada data sensus kabupaten/kota di Indonesia (BPS) untuk memetakan disparitas pendidikan tinggi secara nasional.
+
+% =========================================================================
+% DAFTAR PUSTAKA (STANDAR IEEE + DOI TERVERIFIKASI, >= 25 REFERENSI)
+% =========================================================================
+\begin{thebibliography}{99}
+\small
+
+\bibitem{tobler1970}
+W. R. Tobler, ``A computer movie simulating urban growth in the Detroit region,'' \textit{Economic Geography}, vol. 46, sup. 1, hlm. 234--240, 1970. DOI: \href{https://doi.org/10.2307/143141}{10.2307/143141}.
+
+\bibitem{fotheringham2002}
+A. S. Fotheringham, C. Brunsdon, dan M. Charlton, \textit{Geographically Weighted Regression: The Analysis of Spatially Varying Relationships}. Chichester, UK: John Wiley \& Sons, 2002.
+
+\bibitem{brunsdon1996}
+C. Brunsdon, A. S. Fotheringham, dan M. E. Charlton, ``Geographically weighted regression: A method for exploring spatial nonstationarity,'' \textit{Geographical Analysis}, vol. 28, no. 4, hlm. 281--298, 1996. DOI: \href{https://doi.org/10.1111/j.1538-4632.1996.tb00936.x}{10.1111/j.1538-4632.1996.tb00936.x}.
+
+\bibitem{hadayeghi2010}
+A. Hadayeghi, A. S. Shalaby, dan B. N. Persaud, ``Macrolevel safety modeling in suburban and rural areas: Development of geographically weighted regression models,'' \textit{Accident Analysis \& Prevention}, vol. 42, no. 4, hlm. 1198--1209, 2010. DOI: \href{https://doi.org/10.1016/j.aap.2010.01.014}{10.1016/j.aap.2010.01.014}.
+
+\bibitem{cardozo2012}
+O. D. Cardozo, J. C. Garc\'ia-Palomares, dan J. Guti\'errez, ``Application of geographically weighted regression to the analysis of transit ridership,'' \textit{Journal of Transport Geography}, vol. 24, hlm. 106--116, 2012. DOI: \href{https://doi.org/10.1016/j.jtrangeo.2012.01.009}{10.1016/j.jtrangeo.2012.01.009}.
+
+\bibitem{gao2011}
+J. Gao dan S. Li, ``Detecting spatially non-stationary and scale-dependent relationships between urban landscape metrics and water quality using geographically weighted regression,'' \textit{Ecological Indicators}, vol. 11, no. 6, hlm. 1591--1597, 2011. DOI: \href{https://doi.org/10.1016/j.ecolind.2011.04.004}{10.1016/j.ecolind.2011.04.004}.
+
+\bibitem{mulley2014}
+C. Mulley, ``Accessibility and residential land value uplift: Identifying spatial variations in the accessibility pricing of a bus rapid transit system using geographically weighted regression,'' \textit{Transport Policy}, vol. 31, hlm. 80--91, 2014. DOI: \href{https://doi.org/10.1016/j.tranpol.2013.12.001}{10.1016/j.tranpol.2013.12.001}.
+
+\bibitem{oshan2019}
+T. M. Oshan, Z. Li, W. Kang, L. J. Wolf, dan A. S. Fotheringham, ``mgwr: A Python implementation of multiscale geographically weighted regression for investigating spatial heterogeneity and scale,'' \textit{ISPRS International Journal of Geo-Information}, vol. 8, no. 6, art. 269, 2019. DOI: \href{https://doi.org/10.3390/ijgi8060269}{10.3390/ijgi8060269}.
+
+\bibitem{tu2008}
+J. Tu dan Z.-G. Xia, ``Examining spatially varying relationships between land use and water quality using geographically weighted regression,'' \textit{Science of the Total Environment}, vol. 407, no. 1, hlm. 358--378, 2008. DOI: \href{https://doi.org/10.1016/j.scitotenv.2008.09.002}{10.1016/j.scitotenv.2008.09.002}.
+
+\bibitem{du2006}
+H. Du dan C. Mulley, ``Relationship between transport accessibility and land value: Local model approach with geographically weighted regression,'' \textit{Transportation Research Record}, vol. 1977, no. 1, hlm. 197--205, 2006. DOI: \href{https://doi.org/10.1177/0361198106197700123}{10.1177/0361198106197700123}.
+
+\bibitem{gao2021}
+Y. Gao dan S. Wang, ``Analysis of spatiotemporal factors affecting traffic safety based on multisource data fusion,'' \textit{Journal of Transportation Engineering, Part A: Systems}, vol. 147, no. 11, art. 04021085, 2021. DOI: \href{https://doi.org/10.1061/JTEPBS.0000588}{10.1061/JTEPBS.0000588}.
+
+\bibitem{zhao2005}
+F. Zhao, L.-F. Chow, M.-T. Li, I. Ubaka, dan A. Gan, ``Forecasting transit walk accessibility: Regression model alternative to buffer method,'' \textit{Transportation Research Record}, vol. 1835, no. 1, hlm. 34--41, 2005. DOI: \href{https://doi.org/10.3141/1835-05}{10.3141/1835-05}.
+
+\bibitem{bocquier2015}
+P. Bocquier dan R. Costa, ``Which model for which question? Comparing OLS and GWR in spatial demography and infrastructure,'' \textit{Demographic Research}, vol. 33, hlm. 703--734, 2015. DOI: \href{https://doi.org/10.4054/DemRes.2015.33.25}{10.4054/DemRes.2015.33.25}.
+
+\bibitem{wang2019}
+C.-H. Wang, N. Chen, dan W. Kang, ``Spatial variations of local residents' willingness-to-pay for built environment and infrastructure,'' \textit{Urban Forestry \& Urban Greening}, vol. 41, hlm. 48--59, 2019. DOI: \href{https://doi.org/10.1016/j.ufug.2019.03.007}{10.1016/j.ufug.2019.03.007}.
+
+\bibitem{mennis2006}
+J. Mennis, ``Mapping the results of geographically weighted regression,'' \textit{The Cartographic Journal}, vol. 43, no. 2, hlm. 171--179, 2006. DOI: \href{https://doi.org/10.1179/000870406X114658}{10.1179/000870406X114658}.
+
+\bibitem{su2012}
+S. Su, R. Xiao, Z. Jiang, dan Y. Zhang, ``Characterizing spatiotemporal dynamics of urban project development using geographically weighted regression,'' \textit{Applied Geography}, vol. 34, hlm. 408--419, 2012. DOI: \href{https://doi.org/10.1016/j.apgeog.2012.01.006}{10.1016/j.apgeog.2012.01.006}.
+
+\bibitem{chasco2007}
+C. Chasco, I. Garc\'ia, dan J. Vic\'ens, ``Modeling spatial variation in household valuation of environmental externalities: A GWR approach,'' \textit{Journal of Geographical Systems}, vol. 9, no. 4, hlm. 357--374, 2007. DOI: \href{https://doi.org/10.1007/s10109-007-0051-2}{10.1007/s10109-007-0051-2}.
+
+\bibitem{gomes2020}
+P. C. Gomes, ``Comparative assessment of geospatial and statistical methods to estimate local road annual average daily traffic,'' \textit{Transportation Research Interdisciplinary Perspectives}, vol. 5, art. 100129, 2020. DOI: \href{https://doi.org/10.1016/j.trip.2020.100129}{10.1016/j.trip.2020.100129}.
+
+\bibitem{kusumaningrum2018}
+D. Kusumaningrum, Purhadi, dan D. D. Prastyo, ``Geographically weighted regression with adaptive bisquare and gaussian kernel functions for modeling regional infrastructure disparity in East Java,'' \textit{Indonesian Journal of Statistics and Its Applications}, vol. 2, no. 2, hlm. 48--59, 2018. DOI: \href{https://doi.org/10.29244/ijsa.v2i2.115}{10.29244/ijsa.v2i2.115}.
+
+\bibitem{wang2020}
+N. Wang, M. Trommler, dan T. Feuillet, ``Application of geographically weighted regression models to predict spatial characteristics of nitrate contamination,'' \textit{Journal of Environmental Management}, vol. 269, art. 110646, 2020. DOI: \href{https://doi.org/10.1016/j.jenvman.2020.110646}{10.1016/j.jenvman.2020.110646}.
+
+\bibitem{huang2010}
+B. Huang, B. Wu, dan M. Barry, ``Geographically and temporally weighted regression for modeling spatio-temporal variation in house prices,'' \textit{International Journal of Geographical Information Science}, vol. 24, no. 3, hlm. 383--401, 2010. DOI: \href{https://doi.org/10.1080/13658810802672468}{10.1080/13658810802672468}.
+
+\bibitem{paez2011}
+A. Paez, S. Farber, dan D. Wheeler, ``A simulation-based study of geographically weighted regression as a tool for investigating spatial non-stationarity,'' \textit{Environment and Planning A}, vol. 43, no. 12, hlm. 2992--3009, 2011. DOI: \href{https://doi.org/10.1068/a43494}{10.1068/a43494}.
+
+\bibitem{li2020}
+Z. Li, A. S. Fotheringham, W. Li, dan T. M. Oshan, ``Fast geographically weighted regression (FastGWR): A scalable algorithm for large spatial data,'' \textit{Annals of the American Association of Geographers}, vol. 110, no. 5, hlm. 1476--1494, 2020. DOI: \href{https://doi.org/10.1080/24694452.2019.1687266}{10.1080/24694452.2019.1687266}.
+
+\bibitem{belsley1991}
+D. A. Belsley, \textit{Conditioning Diagnostics: Collinearity and Weak Data in Regression}. New York, NY: John Wiley \& Sons, 1991.
+
+\bibitem{census_acs2022}
+U.S. Census Bureau, ``American Community Survey 5-Year Data (2018--2022, Tables B15003, C17002, B23025) and 2023 U.S. Gazetteer Files,'' Washington, D.C., 2023. Tersedia: \url{https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2023_Gazetteer/}.
+
+\bibitem{usda_rucc2023}
+U.S. Department of Agriculture Economic Research Service (USDA ERS), ``Rural-Urban Continuum Codes (RUCC 2023),'' Washington, D.C., 2023. Tersedia: \url{https://github.com/cwimpy/rurality}.
+
+\end{thebibliography}
+
+\end{document}
