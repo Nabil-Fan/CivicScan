@@ -1,0 +1,362 @@
+{
+  "app.py": {
+    "mtime": 1796219267.2493207,
+    "seen": 1796219540.600906,
+    "ast_hash": "4a86088afde1ed598120277234d1ea53",
+    "semantic_hash": ""
+  },
+  "frontend/package.json": {
+    "mtime": 1795056741.3655455,
+    "seen": 1796214625.268219,
+    "ast_hash": "947e43e2fe2e814922fea203fc98ab1f",
+    "semantic_hash": ""
+  },
+  "frontend/src/App.tsx": {
+    "mtime": 1796219325.7946837,
+    "seen": 1796219540.600947,
+    "ast_hash": "c1d9597a0eefdf1b8d28ab47f005725d",
+    "semantic_hash": ""
+  },
+  "frontend/src/components/cara-kerja/CaraKerjaPage.tsx": {
+    "mtime": 1796219337.3052313,
+    "seen": 1796219540.6009479,
+    "ast_hash": "5d810567732c7428bbbe7fa320e85362",
+    "semantic_hash": ""
+  },
+  "frontend/src/components/dataset/DatasetPage.tsx": {
+    "mtime": 1796219358.0869994,
+    "seen": 1796219540.600949,
+    "ast_hash": "69c0e67750a0155983175eb6bbc764af",
+    "semantic_hash": ""
+  },
+  "frontend/src/components/hero/HeroCentered.tsx": {
+    "mtime": 1796219327.2431538,
+    "seen": 1796219540.60095,
+    "ast_hash": "ef3f6e584c6ff79e35bde3bffbcf0d6b",
+    "semantic_hash": ""
+  },
+  "frontend/src/components/layout/Footer.tsx": {
+    "mtime": 1796218592.4470348,
+    "seen": 1796218721.715261,
+    "ast_hash": "7291e5d41de13588ee1054adae3183aa",
+    "semantic_hash": ""
+  },
+  "frontend/src/components/layout/Navbar.tsx": {
+    "mtime": 1796214521.2256205,
+    "seen": 1796214625.268223,
+    "ast_hash": "265bf5b9c6c2853aee9844ecdacdce71",
+    "semantic_hash": ""
+  },
+  "frontend/src/components/narrative/MethodologySection.tsx": {
+    "mtime": 1796219333.0168872,
+    "seen": 1796219540.600996,
+    "ast_hash": "2e6ddb9fd2b25a19405b9083d0efaf95",
+    "semantic_hash": ""
+  },
+  "frontend/src/components/narrative/ThreeLevelsSection.tsx": {
+    "mtime": 1796219356.7494512,
+    "seen": 1796219540.600996,
+    "ast_hash": "fb2c0ef5c275c9cbd2477b96c2572ec6",
+    "semantic_hash": ""
+  },
+  "frontend/src/components/narrative/VariablesSection.tsx": {
+    "mtime": 1796219328.726289,
+    "seen": 1796219540.6009972,
+    "ast_hash": "11c6d9026962f5e10aefa0cfd451df91",
+    "semantic_hash": ""
+  },
+  "frontend/src/components/results/ResultsPage.tsx": {
+    "mtime": 1796220099.3349168,
+    "seen": 1796220116.097584,
+    "ast_hash": "b271cba5b5658a41e4c59ce5d153455e",
+    "semantic_hash": ""
+  },
+  "frontend/src/components/studio/LeafletMap.tsx": {
+    "mtime": 1796219420.1450622,
+    "seen": 1796219540.600998,
+    "ast_hash": "3e7216f16745d44e70cae2cfafa0135b",
+    "semantic_hash": ""
+  },
+  "frontend/src/components/studio/MapStudio.tsx": {
+    "mtime": 1796219378.736991,
+    "seen": 1796219540.6009989,
+    "ast_hash": "22d0aef55f10af7c6b7547a4e017b045",
+    "semantic_hash": ""
+  },
+  "frontend/src/components/studio/PinpointInspector.tsx": {
+    "mtime": 1796219426.2063303,
+    "seen": 1796219540.6009989,
+    "ast_hash": "c476860569b29f7ec9ab2fec8b7f5f93",
+    "semantic_hash": ""
+  },
+  "frontend/src/main.tsx": {
+    "mtime": 1795057086.473864,
+    "seen": 1796214625.268228,
+    "ast_hash": "aa122bdcf833a2c00fdf9ca8e5348675",
+    "semantic_hash": ""
+  },
+  "frontend/src/services/api.ts": {
+    "mtime": 1796219286.1399343,
+    "seen": 1796219540.601017,
+    "ast_hash": "944335949ee1fe66979119459a8960d5",
+    "semantic_hash": ""
+  },
+  "frontend/src/types/dataset.ts": {
+    "mtime": 1796219271.2777753,
+    "seen": 1796219540.601017,
+    "ast_hash": "71a486b0675d225d3e3ba325a8f7991f",
+    "semantic_hash": ""
+  },
+  "frontend/src/types/spatial.ts": {
+    "mtime": 1796219268.5086117,
+    "seen": 1796219540.6010182,
+    "ast_hash": "57478859d039d352df0587c8f1fa28b0",
+    "semantic_hash": ""
+  },
+  "frontend/src/types/summary.ts": {
+    "mtime": 1796219283.629712,
+    "seen": 1796219540.6010182,
+    "ast_hash": "88a71c52e840c49ff2508ba58f5a2029",
+    "semantic_hash": ""
+  },
+  "frontend/src/utils/diagnosisEngine.ts": {
+    "mtime": 1796219338.7513654,
+    "seen": 1796219540.601019,
+    "ast_hash": "7c6b5b8df09f2c4d7d4feedf00523f34",
+    "semantic_hash": ""
+  },
+  "frontend/src/utils/formatters.ts": {
+    "mtime": 1795056820.0432491,
+    "seen": 1796214625.268231,
+    "ast_hash": "71112f590981a564f37b5bd77913391b",
+    "semantic_hash": ""
+  },
+  "frontend/tsconfig.json": {
+    "mtime": 1795056747.940697,
+    "seen": 1796214625.2682319,
+    "ast_hash": "ada63f009c35cdea0b7aeac5a43b09b5",
+    "semantic_hash": ""
+  },
+  "frontend/vite.config.ts": {
+    "mtime": 1795056753.2309296,
+    "seen": 1796214625.2682319,
+    "ast_hash": "4d937142bd9b42878b20bd436dcf2e6a",
+    "semantic_hash": ""
+  },
+  "pipeline.py": {
+    "mtime": 1796218392.929308,
+    "seen": 1796218721.715379,
+    "ast_hash": "58ad938524c52cd04ae9d637f7f038ab",
+    "semantic_hash": ""
+  },
+  "results/spatial_points.json": {
+    "mtime": 1796214514.9573705,
+    "seen": 1796214625.268235,
+    "ast_hash": "",
+    "semantic_hash": ""
+  },
+  "results/summary.json": {
+    "mtime": 1796224079.6484513,
+    "seen": 1796224082.3527942,
+    "ast_hash": "b184da999d4899517952b4b0ff0a578a",
+    "semantic_hash": ""
+  },
+  "static/app.js": {
+    "mtime": 1796214514.960873,
+    "seen": 1796214625.268236,
+    "ast_hash": "de4b08846e36bc80ba67b292142768ca",
+    "semantic_hash": ""
+  },
+  "tests/test_api.py": {
+    "mtime": 1796219514.5814466,
+    "seen": 1796219540.601154,
+    "ast_hash": "95b72f0a72f3d2ce01c2c7b4e4a3ae57",
+    "semantic_hash": ""
+  },
+  "tests/test_spatial_engine.py": {
+    "mtime": 1796218397.0492468,
+    "seen": 1796218721.715439,
+    "ast_hash": "db0f3b275b30c4f53646d31cbe683128",
+    "semantic_hash": ""
+  },
+  "PAPERS_REFERENCE.md": {
+    "mtime": 1796220096.4369555,
+    "seen": 1796220116.097945,
+    "ast_hash": "589e9172daf82ddd52133515ea391308",
+    "semantic_hash": ""
+  },
+  "README.md": {
+    "mtime": 1796218633.7718897,
+    "seen": 1796218721.715452,
+    "ast_hash": "2d842ed3d9b293bdf1095734cf24b85c",
+    "semantic_hash": ""
+  },
+  "data/DATASET_DICTIONARY.md": {
+    "mtime": 1796218594.583948,
+    "seen": 1796218721.715453,
+    "ast_hash": "cd02d193eb1dccdca8193098340e49ac",
+    "semantic_hash": ""
+  },
+  "frontend/index.html": {
+    "mtime": 1795056789.5244153,
+    "seen": 1796214625.268239,
+    "ast_hash": "9adec2e86828a9f480c46f740575f71e",
+    "semantic_hash": ""
+  },
+  "requirements.txt": {
+    "mtime": 1796218671.7415538,
+    "seen": 1796218721.715484,
+    "ast_hash": "77dade12cab4b68d68bd77041134cc86",
+    "semantic_hash": ""
+  },
+  "templates/base.html": {
+    "mtime": 1795050842.4743557,
+    "seen": 1796214625.26824,
+    "ast_hash": "b18d3fc053803f60b0897deab0af969f",
+    "semantic_hash": ""
+  },
+  "templates/cara_kerja.html": {
+    "mtime": 1795050336.464627,
+    "seen": 1796214625.26824,
+    "ast_hash": "874f33e656bfb11cfe799147e6b4ceea",
+    "semantic_hash": ""
+  },
+  "templates/index.html": {
+    "mtime": 1795057820.164654,
+    "seen": 1796214625.268241,
+    "ast_hash": "d43b8fd0599326f1e2c7bbd415a800e3",
+    "semantic_hash": ""
+  },
+  "templates/results.html": {
+    "mtime": 1795050852.5160468,
+    "seen": 1796214625.268241,
+    "ast_hash": "66e61eb0e45efdf4c2ab7fad82ad9637",
+    "semantic_hash": ""
+  },
+  "data/raw/2023_Gaz_counties_national.txt": {
+    "mtime": 1796215828.3408954,
+    "seen": 1796215948.9027991,
+    "ast_hash": "c5d88d536ac6482bc6f2d0438f5d39ab",
+    "semantic_hash": ""
+  },
+  "spatial_gwr_ml/output/summary.json": {
+    "mtime": 1796224079.5694766,
+    "seen": 1796224082.352795,
+    "ast_hash": "b184da999d4899517952b4b0ff0a578a",
+    "semantic_hash": ""
+  },
+  "spatial_gwr_ml/preprocess_data.py": {
+    "mtime": 1796218251.021617,
+    "seen": 1796218721.715422,
+    "ast_hash": "b38a0e43bf604fa95e79c8f6edeae212",
+    "semantic_hash": ""
+  },
+  "spatial_gwr_ml/run_experiment.py": {
+    "mtime": 1796219245.6575155,
+    "seen": 1796219540.6011379,
+    "ast_hash": "6e1bfe56e670466c72f29971de964092",
+    "semantic_hash": ""
+  },
+  "spatial_gwr_ml/spatial_models.py": {
+    "mtime": 1796219242.886796,
+    "seen": 1796219540.6011379,
+    "ast_hash": "56222a0ee1fc4d115d9f2ea46220fe9f",
+    "semantic_hash": ""
+  },
+  "report/generate_figures.py": {
+    "mtime": 1796222121.7817082,
+    "seen": 1796222362.484523,
+    "ast_hash": "34fae56578aa0aacdabf1306e7378325",
+    "semantic_hash": ""
+  },
+  "report/generate_pptx.py": {
+    "mtime": 1796223179.1724072,
+    "seen": 1796223195.6589062,
+    "ast_hash": "7d0b44f427e7058d57909236975bfff1",
+    "semantic_hash": ""
+  },
+  "report/CivicScan_Laporan_SINTA2.pdf": {
+    "mtime": 1796221695.4934099,
+    "seen": 1796222362.484818,
+    "ast_hash": "48a97cd6c4f9d97fec67fc1d150ab3b9",
+    "semantic_hash": ""
+  },
+  "report/figures/fig1_spatial_maps.png": {
+    "mtime": 1796222123.867473,
+    "seen": 1796222362.484819,
+    "ast_hash": "50daa5677364e66bf7ef0b290e768b75",
+    "semantic_hash": ""
+  },
+  "report/figures/fig2_pred_and_moran.png": {
+    "mtime": 1796222124.5628273,
+    "seen": 1796222362.48482,
+    "ast_hash": "83bd03324e0fbe98a7e1e565f153192d",
+    "semantic_hash": ""
+  },
+  "report/figures/fig3_gwr_heterogeneity_cn.png": {
+    "mtime": 1796222125.0410204,
+    "seen": 1796222362.48482,
+    "ast_hash": "ea54012a7bdd2f5ae63c68c37680da08",
+    "semantic_hash": ""
+  },
+  "report/figures/fig4_cv_and_sensitivity.png": {
+    "mtime": 1796222125.3910387,
+    "seen": 1796222362.484821,
+    "ast_hash": "5ce2f5ba3604cd8af45f02a2737706ac",
+    "semantic_hash": ""
+  },
+  "report/figures/fig5_bisquare_kernel.png": {
+    "mtime": 1796222126.2516842,
+    "seen": 1796222362.484822,
+    "ast_hash": "ef6079505c277d1943085f4ac9c6027b",
+    "semantic_hash": ""
+  },
+  "report/figures/logo_uns.png": {
+    "mtime": 1796220447.3991797,
+    "seen": 1796222362.484822,
+    "ast_hash": "27b61a78d73469bd7aac58e4f4b67063",
+    "semantic_hash": ""
+  },
+  "report/generate_slide_visuals.py": {
+    "mtime": 1796222982.3342385,
+    "seen": 1796223195.658908,
+    "ast_hash": "8252ff8b22b3ab03cd15e510a1342b18",
+    "semantic_hash": ""
+  },
+  "report/figures/slide_cv_clean.png": {
+    "mtime": 1796222990.8549545,
+    "seen": 1796223195.659335,
+    "ast_hash": "8916925f4be4cdcea76984feea48f241",
+    "semantic_hash": ""
+  },
+  "report/figures/slide_kernel_clean.png": {
+    "mtime": 1796222989.8248968,
+    "seen": 1796223195.6593359,
+    "ast_hash": "28c2951ba24d7c259241e7e8c2d08c81",
+    "semantic_hash": ""
+  },
+  "report/figures/slide_local_effects.png": {
+    "mtime": 1796222990.696448,
+    "seen": 1796223195.659337,
+    "ast_hash": "d88b9994077322e2f80bfa3a5f3f30af",
+    "semantic_hash": ""
+  },
+  "report/figures/slide_map_clean.png": {
+    "mtime": 1796222990.2642324,
+    "seen": 1796223195.659337,
+    "ast_hash": "0c336455b0d5035a258bcb2df4094efb",
+    "semantic_hash": ""
+  },
+  "report/figures/slide_negative_fix.png": {
+    "mtime": 1796222990.4685533,
+    "seen": 1796223195.659338,
+    "ast_hash": "1970f171d1ea217319a3a154a692bccb",
+    "semantic_hash": ""
+  },
+  "civicscan_ml.py": {
+    "mtime": 1796224333.5980513,
+    "seen": 1796224416.3411782,
+    "ast_hash": "07d5fa00540fd89e9538a0f6e9fcf460",
+    "semantic_hash": ""
+  }
+}
