@@ -1,0 +1,363 @@
+{
+  "meta": {
+    "dataset_name": "US County Higher Education Spatial Benchmark (ACS 2022 & USDA RUCC 2023, n=3,097)",
+    "description": "Studi disparitas lulusan sarjana (S1+) pada 3,097 kabupaten daratan AS memakai kemiskinan, ruralitas (RUCC 2023), dan tingkat pengangguran \u2014 dihitung dari nol dengan NumPy.",
+    "target": "Pct_Bachelor_Degree",
+    "features": [
+      "Pct_Poverty",
+      "Rurality_Score",
+      "Unemployment_Rate"
+    ],
+    "n_samples": 3097,
+    "timestamp": "2026-12-02T22:07:59.496727",
+    "engine": "From-Scratch NumPy/Pandas (Zero Black-Box Libraries)"
+  },
+  "data_hygiene": {
+    "raw_education_rows": 3222,
+    "joined_all_us_rows": 3222,
+    "contiguous_before_outlier_filter": 3100,
+    "connecticut_planning_regions_dropped": 9,
+    "min_adult_pop_threshold": 200,
+    "dropped_micro_outliers": [
+      {
+        "FIPS_Code": "48261",
+        "county_name": "Kenedy County",
+        "state_abbr": "TX",
+        "total_25_plus": 87
+      },
+      {
+        "FIPS_Code": "48269",
+        "county_name": "King County",
+        "state_abbr": "TX",
+        "total_25_plus": 160
+      },
+      {
+        "FIPS_Code": "48301",
+        "county_name": "Loving County",
+        "state_abbr": "TX",
+        "total_25_plus": 63
+      }
+    ],
+    "final_clean_rows": 3097
+  },
+  "audit": {
+    "dataset_name": "US County Higher Education (n=3,097)",
+    "observations": 3097,
+    "target": "Pct_Bachelor_Degree",
+    "features": [
+      "Pct_Poverty",
+      "Rurality_Score",
+      "Unemployment_Rate"
+    ],
+    "vif": {
+      "Pct_Poverty": 1.5987393270347088,
+      "Rurality_Score": 1.0904389869581725,
+      "Unemployment_Rate": 1.5381560992894594
+    },
+    "vif_status": "Lolos (Semua VIF < 5)",
+    "coordinates": {
+      "x_min": -2328297.82,
+      "x_max": 2203544.89,
+      "y_min": 340196.22,
+      "y_max": 3130166.57
+    }
+  },
+  "ols": {
+    "r2": 0.33026245802646337,
+    "adj_r2": 0.3296128580827451,
+    "aic": 21840.77095852421,
+    "aicc": 21840.790369717997,
+    "bic": 21870.961904424075,
+    "rss": 208838.79389470158,
+    "f_stat": 508.40900037038386,
+    "f_pvalue": 0.0,
+    "jarque_bera_p": 0.0,
+    "coefficients": [
+      {
+        "variable": "Intercept",
+        "coef": 41.80042766903273,
+        "std_err": 0.51431569478623,
+        "t_stat": 81.27387146217004,
+        "p_value": 0.0,
+        "ci_lower": 40.79236890725172,
+        "ci_upper": 42.80848643081374
+      },
+      {
+        "variable": "Pct_Poverty",
+        "coef": -0.5761845657199753,
+        "std_err": 0.031130348854908816,
+        "t_stat": -18.508773171975527,
+        "p_value": 1.2751546627116678e-72,
+        "ci_lower": -0.6372000494755966,
+        "ci_upper": -0.5151690819643541
+      },
+      {
+        "variable": "Rurality_Score",
+        "coef": -0.16316928081215054,
+        "std_err": 0.006775438944450287,
+        "t_stat": -24.08246641286633,
+        "p_value": 1.351523080459739e-117,
+        "ci_lower": -0.1764491411432731,
+        "ci_upper": -0.149889420481028
+      },
+      {
+        "variable": "Unemployment_Rate",
+        "coef": -0.23813042218113978,
+        "std_err": 0.0759294198206017,
+        "t_stat": -3.1362075825650995,
+        "p_value": 0.001727553115172537,
+        "ci_lower": -0.3869520850295191,
+        "ci_upper": -0.08930875933276045
+      }
+    ]
+  },
+  "gwr": {
+    "bandwidth": 127.0,
+    "bandwidth_type": "Adaptive (Nearest Neighbors)",
+    "kernel": "bisquare",
+    "r2": 0.5728048926414122,
+    "adj_r2": 0.5356175767423506,
+    "aic": 20938.069814785085,
+    "aicc": 20982.139165029927,
+    "bic": 22447.16317595963,
+    "rss": 133208.76520613232,
+    "effective_parameters": 248.9248228557889,
+    "coefficients_summary": [
+      {
+        "variable": "Intercept",
+        "min": 23.92379737299512,
+        "q1": 35.845055114689046,
+        "median": 40.3271842334356,
+        "q3": 45.26694559460318,
+        "max": 66.57007920890041,
+        "std": 8.226973706798113
+      },
+      {
+        "variable": "Pct_Poverty",
+        "min": -1.772308694110201,
+        "q1": -0.5703529680892122,
+        "median": -0.312012271933872,
+        "q3": -0.10419830138984656,
+        "max": 0.5041786118707197,
+        "std": 0.3864360301154054
+      },
+      {
+        "variable": "Rurality_Score",
+        "min": -0.5500431911579668,
+        "q1": -0.25555445260375836,
+        "median": -0.19674354547765827,
+        "q3": -0.1571518508642899,
+        "max": 0.0077349863825548325,
+        "std": 0.08808560907325817
+      },
+      {
+        "variable": "Unemployment_Rate",
+        "min": -2.7328545399528776,
+        "q1": -0.7126209881892004,
+        "median": -0.36783271711336046,
+        "q3": -0.106420855217567,
+        "max": 1.3744245016323782,
+        "std": 0.5710671241695947
+      }
+    ],
+    "local_r2_stats": {
+      "min": 0.0,
+      "mean": 0.4316930880840277,
+      "median": 0.4413197062904355,
+      "max": 0.6915771023563275
+    },
+    "local_collinearity": {
+      "cn_min": 6.978078843465835,
+      "cn_median": 11.272587432340746,
+      "cn_max": 28.87725380863718,
+      "pct_over_30": 0.0,
+      "is_safe": true
+    }
+  },
+  "moran": {
+    "k_neighbors": 6,
+    "ols_moran_i": 0.3125819076681902,
+    "ols_p_value": 0.001,
+    "ols_z_score": 31.932532180999683,
+    "ols_spatial_bias": true,
+    "gwr_moran_i": 0.0675055200732708,
+    "gwr_p_value": 0.001,
+    "gwr_z_score": 6.645678620427659,
+    "gwr_spatial_bias": true,
+    "reduction_pct": 78.40389401393992,
+    "verdict": "Autokorelasi spasial turun 78.4% (0.3126 -> 0.0675). Pada N=3,097, korelasi lemah 0.0675 tetap terdeteksi signifikan (p=0.001) karena daya uji sampel besar & faktor non-ekonomi (misal kampus/lab) yang belum masuk model."
+  },
+  "anova": {
+    "f_statistic": 6.6020697548155365,
+    "df_numerator": 244.924822855789,
+    "df_denominator": 2848.075177144211,
+    "p_value": 0.0,
+    "is_significant": true,
+    "interpretation": "Model Lokal (GWR) menurunkan residual secara signifikan dibanding Model Global (OLS) (p < 0.05)."
+  },
+  "spatial_cv": {
+    "n_folds": 5,
+    "method": "Spatial Block K-Fold (K-Means Geografis)",
+    "ols": {
+      "rmse": 8.434570766751914,
+      "mae": 6.274962509015095,
+      "r2_cv": 0.29342113047534224
+    },
+    "gwr": {
+      "rmse": 8.130796821821244,
+      "mae": 5.834703130640085,
+      "r2_cv": 0.34339998191597976
+    },
+    "rmse_reduction_pct": 3.601534130558384
+  },
+  "sensitivity_rucc": {
+    "features": [
+      "Pct_Poverty",
+      "RUCC_2023",
+      "Unemployment_Rate"
+    ],
+    "vif": {
+      "Pct_Poverty": 1.6094987543715074,
+      "RUCC_2023": 1.0947937937817904,
+      "Unemployment_Rate": 1.5231140298255148
+    },
+    "ols_r2": 0.31887848214976167,
+    "ols_aicc": 21892.98975747178,
+    "gwr_bw": 127.0,
+    "gwr_r2": 0.5386888917062299,
+    "gwr_aicc": 21222.366442132676,
+    "delta_aicc": -670.623315339104,
+    "ols_moran_i": 0.2883344900416604,
+    "gwr_moran_i": 0.08046093044875938,
+    "gwr_moran_p": 0.002,
+    "cn_max": 21.686344516835177,
+    "conclusion": "Konsisten: GWR tetap mengungguli OLS meski memakai kode resmi mentah RUCC_2023 tanpa skor komposit."
+  },
+  "comparison": {
+    "delta_r2": 0.24254243461494884,
+    "r2_improvement_pct": 73.43929917566177,
+    "delta_aicc": -858.6512046880707,
+    "bic_delta": 576.2012715355559,
+    "aicc_verdict": "Model Lokal (GWR) Lebih Unggul (Delta AICc < -3)",
+    "best_model": "Model Lokal (GWR)"
+  },
+  "point_comparison": {
+    "total": 3097,
+    "tie_threshold": 0.25,
+    "gwr_wins": 1891,
+    "ols_wins": 988,
+    "ties": 218,
+    "gwr_win_pct": 61.059089441394896,
+    "ols_win_pct": 31.901840490797547,
+    "tie_pct": 7.039070067807556,
+    "ols_negative_count": 6,
+    "ols_negative_counties": [
+      {
+        "name": "Sioux County, ND",
+        "observed": 11.47,
+        "pred_ols": -0.7045380722567993,
+        "pred_gwr": 15.55504269470861
+      },
+      {
+        "name": "Corson County, SD",
+        "observed": 17.16,
+        "pred_ols": -4.43071249349839,
+        "pred_gwr": 13.858329237119994
+      },
+      {
+        "name": "Mellette County, SD",
+        "observed": 11.94,
+        "pred_ols": -5.774584407120619,
+        "pred_gwr": 12.310100338011186
+      },
+      {
+        "name": "Oglala Lakota County, SD",
+        "observed": 8.15,
+        "pred_ols": -7.496076578925137,
+        "pred_gwr": 12.725928533441987
+      },
+      {
+        "name": "Todd County, SD",
+        "observed": 14.74,
+        "pred_ols": -6.533598267360631,
+        "pred_gwr": 12.211977636080674
+      },
+      {
+        "name": "Ziebach County, SD",
+        "observed": 14.87,
+        "pred_ols": -5.137916160560017,
+        "pred_gwr": 13.563452407706224
+      }
+    ],
+    "gwr_negative_count": 0,
+    "gwr_over_100_count": 0,
+    "extreme_examples": [
+      {
+        "name": "Mellette County, SD",
+        "region_type": "Pelosok (Very Rural)",
+        "rucc": 9,
+        "observed": 11.94,
+        "pred_ols": -5.774584407120619,
+        "pred_gwr": 12.310100338011186,
+        "diff_ols": -17.71458440712062,
+        "diff_gwr": 0.370100338011186,
+        "precision_gain_pct": 97.9107591264607
+      },
+      {
+        "name": "Hinsdale County, CO",
+        "region_type": "Pelosok (Very Rural)",
+        "rucc": 9,
+        "observed": 44.6,
+        "pred_ols": 22.10383077835071,
+        "pred_gwr": 43.469102127902836,
+        "diff_ols": -22.496169221649293,
+        "diff_gwr": -1.1308978720971652,
+        "precision_gain_pct": 94.97293134242233
+      },
+      {
+        "name": "Ouray County, CO",
+        "region_type": "Pelosok (Very Rural)",
+        "rucc": 9,
+        "observed": 49.56,
+        "pred_ols": 23.98513312339417,
+        "pred_gwr": 45.867696205315795,
+        "diff_ols": -25.57486687660583,
+        "diff_gwr": -3.692303794684207,
+        "precision_gain_pct": 85.56276436354912
+      },
+      {
+        "name": "Los Alamos County, NM",
+        "region_type": "Transisi (Mixed)",
+        "rucc": 6,
+        "observed": 69.67,
+        "pred_ols": 29.912067425996685,
+        "pred_gwr": 48.227156072896676,
+        "diff_ols": -39.75793257400332,
+        "diff_gwr": -21.442843927103326,
+        "precision_gain_pct": 46.06650160394848
+      },
+      {
+        "name": "Falls Church city, VA",
+        "region_type": "Metropolitan (Urban)",
+        "rucc": 1,
+        "observed": 78.87,
+        "pred_ols": 36.92936618525669,
+        "pred_gwr": 50.061970878958554,
+        "diff_ols": -41.940633814743315,
+        "diff_gwr": -28.80802912104145,
+        "precision_gain_pct": 31.31236583526638
+      },
+      {
+        "name": "Fulton County, GA",
+        "region_type": "Metropolitan (Urban)",
+        "rucc": 1,
+        "observed": 57.05,
+        "pred_ols": 30.88810731799608,
+        "pred_gwr": 30.779843019235315,
+        "diff_ols": -26.161892682003916,
+        "diff_gwr": -26.270156980764682,
+        "precision_gain_pct": -0.4138244127697909
+      }
+    ]
+  }
+}

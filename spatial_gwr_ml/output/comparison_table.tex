@@ -1,0 +1,21 @@
+% Tabel Komparasi OLS vs GWR (From Scratch NumPy Engine)
+\begin{table}[htbp]
+\centering
+\caption{Perbandingan Kinerja Global OLS dan Lokal GWR (3097 Kabupaten AS)}
+\label{tab:ols_vs_gwr_comparison}
+\begin{tabular}{lccc}
+\toprule
+\textbf{Metrik Evaluasi} & \textbf{Model Global (OLS)} & \textbf{Model Lokal (GWR)} & \textbf{Perubahan ($\Delta$)} \\
+\midrule
+Koefisien Determinasi ($R^2$) & 0.3303 & 0.5728 & +0.2425 (73.4\%) \\
+Adjusted $R^2$ & 0.3296 & 0.5356 & +0.2060 \\
+Corrected AIC (AICc) & 21840.79 & 20982.14 & -858.65 \\
+Residual Sum of Squares (RSS) & 208838.79 & 133208.77 & -75630.03 \\
+Moran's I Residual ($p$-value) & 0.3126 (0.001) & 0.0675 (0.001) & Reduksi Autokorelasi \\
+Spatial CV RMSE (5-Fold) & 8.435 & 8.131 & -3.6\% \\
+Bandwidth Optimal & - & 127.0 (Adaptive (Nearest Neighbors)) & - \\
+\midrule
+\textbf{Keputusan Model Terbaik} & \multicolumn{3}{c}{\textbf{Model Lokal (GWR)}} \\
+\bottomrule
+\end{tabular}
+\end{table}
