@@ -1,8 +1,10 @@
 import React from 'react';
 
+export type PageType = 'studio' | 'dataset' | 'results' | 'cara-kerja';
+
 interface NavbarProps {
-  currentPage: 'studio' | 'results' | 'cara-kerja';
-  setCurrentPage: (page: 'studio' | 'results' | 'cara-kerja') => void;
+  currentPage: PageType;
+  setCurrentPage: (page: PageType) => void;
 }
 
 export const Navbar: React.FC<NavbarProps> = ({ currentPage, setCurrentPage }) => {
@@ -10,7 +12,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPage, setCurrentPage }) =
     <header className="nav">
       <div className="container nav-in">
         <a
-          href="#studio"
+          href="/"
           className="brand"
           onClick={(e) => {
             e.preventDefault();
@@ -35,6 +37,17 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPage, setCurrentPage }) =
           </button>
           <button
             type="button"
+            className={`btn-link ${currentPage === 'dataset' ? 'font-bold text-indigo' : ''}`}
+            onClick={() => {
+              setCurrentPage('dataset');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+            style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: '14px' }}
+          >
+            Jelajah Dataset
+          </button>
+          <button
+            type="button"
             className={`btn-link ${currentPage === 'results' ? 'font-bold text-indigo' : ''}`}
             onClick={() => {
               setCurrentPage('results');
@@ -42,7 +55,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPage, setCurrentPage }) =
             }}
             style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: '14px' }}
           >
-            Hasil & Paper
+            Hasil &amp; Paper
           </button>
           <button
             type="button"

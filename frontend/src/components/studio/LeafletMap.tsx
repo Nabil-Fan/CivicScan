@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import L from 'leaflet';
 import { SpatialPoint, LayerType } from '../../types/spatial';
 import { f2, getColor } from '../../utils/formatters';
-import { generatePinpointDiagnosis } from '../../utils/diagnosisEngine';
+import { DEFAULT_OLS_BETAS, generatePinpointDiagnosis } from '../../utils/diagnosisEngine';
 
 interface LeafletMapProps {
   points: SpatialPoint[];
@@ -10,42 +10,58 @@ interface LeafletMapProps {
   selectedPoint: SpatialPoint | null;
   onSelectPoint: (p: SpatialPoint) => void;
   flyTarget: { lat: number; lon: number; zoom?: number } | null;
+  olsBetas?: Record<string, number>;
 }
 
 const LAYER_LABELS: Record<LayerType, string> = {
-  observed: 'Kondisi Nyata Lapangan (% Sarjana)',
-  local_r2: 'Tingkat Akurasi (Local R²)',
-  resid_ols: 'Salah Tebak Model Biasa (Error OLS)',
-  resid_gwr: 'Salah Tebak Model GWR (Error GWR)',
+  observed: 'Data Riil Sensus (% Lulusan Sarjana S1+)',
+  local_r2: 'Kecocokan Lokal GWR (Local R²)',
+  resid_ols: 'Simpangan Prediksi Model Global OLS (ŷ - y)',
+  resid_gwr: 'Simpangan Prediksi Model Lokal GWR (ŷ - y)',
 };
 
 const LAYER_HINTS: Record<LayerType, string> = {
-  observed: 'Merah = % Sarjana tinggi, Biru = % Sarjana rendah',
-  local_r2: 'Merah = Akurasi GWR sangat tinggi (R² > 0.7), Biru = Sedang',
-  resid_ols: 'Merah = OLS tebak kekecilan (Underpredict), Biru = Tebak kebesaran',
-  resid_gwr: 'Warna memudar netral = GWR berhasil menekan salah tebak mendekati 0',
+  observed: 'Biru = % Sarjana rendah, Merah = % Sarjana tinggi',
+  local_r2: 'Biru = Kecocokan lokal rendah, Merah = Kecocokan tinggi (R² > 0.6)',
+  resid_ols: 'Biru = Prediksi terlalu rendah (ŷ < y), Tengah = ≈ 0, Merah = Ketinggian (ŷ > y)',
+  resid_gwr: 'Skala simetris nol: Biru = Terlalu rendah, Tengah = ≈ 0 (Tepat), Merah = Ketinggian',
 };
+
+const US_LANDMARKS = [
+  { name: 'Washington D.C.', lat: 38.9072, lon: -77.0369 },
+  { name: 'New York', lat: 40.7128, lon: -74.006 },
+  { name: 'Chicago', lat: 41.8781, lon: -87.6298 },
+  { name: 'Atlanta', lat: 33.749, lon: -84.388 },
+  { name: 'Los Angeles', lat: 34.0522, lon: -118.2437 },
+  { name: 'Denver', lat: 39.7392, lon: -104.9903 },
+];
+
+function formatTermSign(val: number): string {
+  return `${val >= 0 ? '+ ' : '- '}${f2(Math.abs(val))}`;
+}
 
 export const LeafletMap: React.FC<LeafletMapProps> = ({
   points,
   activeLayer,
   onSelectPoint,
   flyTarget,
+  olsBetas = DEFAULT_OLS_BETAS,
 }) => {
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const mapInstanceRef = useRef<L.Map | null>(null);
   const markersLayerRef = useRef<L.LayerGroup | null>(null);
+  const canvasRendererRef = useRef<L.Canvas | null>(null);
 
   const [stats, setStats] = useState({ min: 0, mid: 0, max: 0 });
 
-  // Inisialisasi Map
   useEffect(() => {
     if (!mapContainerRef.current || mapInstanceRef.current) return;
 
     const map = L.map(mapContainerRef.current, {
       scrollWheelZoom: true,
       zoomControl: true,
-    }).setView([32.5, -83.5], 7);
+      preferCanvas: true,
+    }).setView([38.5, -95.5], 4);
 
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
       attribution: '&copy; OpenStreetMap contributors',
@@ -53,27 +69,18 @@ export const LeafletMap: React.FC<LeafletMapProps> = ({
       subdomains: ['a', 'b', 'c'],
     }).addTo(map);
 
+    canvasRendererRef.current = L.canvas({ padding: 0.5 });
     const markersGroup = L.layerGroup().addTo(map);
     markersLayerRef.current = markersGroup;
     mapInstanceRef.current = map;
 
-    // Landmarks
-    const landmarks = [
-      { name: 'Atlanta', lat: 33.749, lon: -84.388 },
-      { name: 'Athens', lat: 33.9519, lon: -83.3576 },
-      { name: 'Savannah', lat: 32.0809, lon: -81.0912 },
-      { name: 'Macon', lat: 32.8407, lon: -83.6324 },
-      { name: 'Augusta', lat: 33.4735, lon: -81.968 },
-      { name: 'Dalton', lat: 34.7698, lon: -84.9702 },
-    ];
-
-    landmarks.forEach((lm) => {
+    US_LANDMARKS.forEach((lm) => {
       L.marker([lm.lat, lm.lon], {
         icon: L.divIcon({
           className: 'map-city-label',
           html: `<span>${lm.name}</span>`,
-          iconSize: [80, 20],
-          iconAnchor: [40, 24],
+          iconSize: [100, 20],
+          iconAnchor: [50, 22],
         }),
         interactive: false,
       }).addTo(map);
@@ -89,44 +96,76 @@ export const LeafletMap: React.FC<LeafletMapProps> = ({
     };
   }, []);
 
-  // Update Markers ketika points atau activeLayer berubah
   useEffect(() => {
     const map = mapInstanceRef.current;
     const layerGroup = markersLayerRef.current;
+    const renderer = canvasRendererRef.current ?? undefined;
     if (!map || !layerGroup || !points.length) return;
 
     layerGroup.clearLayers();
 
-    const values = points.map((p) => Number(p[activeLayer] ?? 0));
-    const minVal = Math.min(...values);
-    const maxVal = Math.max(...values);
-    const midVal = (minVal + maxVal) / 2;
+    const isDiffLayer = activeLayer === 'resid_ols' || activeLayer === 'resid_gwr';
+    const values = points.map((p) => {
+      if (activeLayer === 'resid_ols') return p.pred_ols - p.observed;
+      if (activeLayer === 'resid_gwr') return p.pred_gwr - p.observed;
+      return Number(p[activeLayer] ?? 0);
+    });
+
+    let minVal = Math.min(...values);
+    let maxVal = Math.max(...values);
+    let midVal = (minVal + maxVal) / 2;
+    if (isDiffLayer) {
+      const maxAbs = Math.max(Math.abs(minVal), Math.abs(maxVal), 1);
+      minVal = -maxAbs;
+      maxVal = maxAbs;
+      midVal = 0;
+    }
 
     setStats({ min: minVal, mid: midVal, max: maxVal });
 
-    points.forEach((p) => {
-      const val = Number(p[activeLayer] ?? 0);
+    const olsInt = olsBetas.Intercept ?? DEFAULT_OLS_BETAS.Intercept;
+    const olsPov = olsBetas.Pct_Poverty ?? DEFAULT_OLS_BETAS.Pct_Poverty;
+    const olsRural = olsBetas.Rurality_Score ?? DEFAULT_OLS_BETAS.Rurality_Score;
+    const olsUnemp = olsBetas.Unemployment_Rate ?? DEFAULT_OLS_BETAS.Unemployment_Rate;
+
+    const olsEq = `Y = ${f2(olsInt)} ${formatTermSign(olsPov)}(Pov) ${formatTermSign(olsRural)}(Rural) ${formatTermSign(olsUnemp)}(Unemp)`;
+
+    points.forEach((p, idx) => {
+      const val = values[idx];
       const color = getColor(val, minVal, maxVal);
 
       const circle = L.circleMarker([p.lat, p.lon], {
-        radius: 7,
+        renderer,
+        radius: 4.5,
         fillColor: color,
-        color: '#234386',
-        weight: 1.2,
-        opacity: 0.9,
+        color: '#1e293b',
+        weight: 0.65,
+        opacity: 0.8,
         fillOpacity: 0.85,
       });
 
-      const diag = generatePinpointDiagnosis(p);
-      const errOls = p.observed != null && p.pred_ols != null ? p.observed - p.pred_ols : null;
-      const errGwr = p.observed != null && p.pred_gwr != null ? p.observed - p.pred_gwr : null;
+      const diag = generatePinpointDiagnosis(p, olsBetas);
+      const diffOls = p.pred_ols - p.observed;
+      const diffGwr = p.pred_gwr - p.observed;
+
+      const bInt = p.local_betas?.Intercept ?? olsInt;
+      const bPov = p.local_betas?.Pct_Poverty ?? olsPov;
+      const bRural = p.local_betas?.Rurality_Score ?? olsRural;
+      const bUnemp = p.local_betas?.Unemployment_Rate ?? olsUnemp;
+
+      const labelDiff = (d: number) =>
+        `${d >= 0 ? '+' : ''}${f2(d)} poin (${Math.abs(d) < 0.25 ? 'Tepat' : d < 0 ? 'Kerendahan' : 'Ketinggian'})`;
 
       circle.bindTooltip(
-        `<strong>${p.name}</strong><br>
-         &bull; Fakta Riil Sensus: <b>${f2(p.observed)}%</b> Sarjana<br>
-         &bull; Tebakan OLS: <b>${f2(p.pred_ols)}%</b> ${errOls != null ? `(Err: ${errOls >= 0 ? '+' : ''}${f2(errOls)}%)` : ''}<br>
-         &bull; Tebakan GWR: <b style="color:#c97d00;">${f2(p.pred_gwr)}%</b> ${errGwr != null ? `(Err: ${errGwr >= 0 ? '+' : ''}${f2(errGwr)}%)` : ''}<br>
-         &bull; Status: <b>${diag.badgeText}</b>`,
+        `<div style="font-size: 11.5px; line-height: 1.5;">
+          <strong>${p.name}</strong>${p.rucc ? ` <small>(RUCC ${p.rucc})</small>` : ''}<br>
+          &bull; Sensus Riil: <b>${f2(p.observed)}%</b> Sarjana<br>
+          &bull; Global OLS: <b>${f2(p.pred_ols)}%</b> (${labelDiff(diffOls)})<br>
+          <span style="font-family: monospace; font-size: 10px; color: #475569;">${olsEq}</span><br>
+          &bull; Lokal GWR: <b style="color: #c97d00;">${f2(p.pred_gwr)}%</b> (${labelDiff(diffGwr)})<br>
+          <span style="font-family: monospace; font-size: 10px; color: #92400e;">Y(u,v) = ${f2(bInt)} ${formatTermSign(bPov)}(Pov) ${formatTermSign(bRural)}(Rural) ${formatTermSign(bUnemp)}(Unemp)</span><br>
+          &bull; Status: <b>${diag.badgeText}</b>
+        </div>`,
         { direction: 'top', offset: [0, -5] }
       );
 
@@ -136,14 +175,15 @@ export const LeafletMap: React.FC<LeafletMapProps> = ({
 
       layerGroup.addLayer(circle);
     });
-  }, [points, activeLayer, onSelectPoint]);
+  }, [points, activeLayer, onSelectPoint, olsBetas]);
 
-  // Efek Fly Target
   useEffect(() => {
     const map = mapInstanceRef.current;
     if (!map || !flyTarget) return;
-    map.flyTo([flyTarget.lat, flyTarget.lon], flyTarget.zoom ?? 9, { duration: 1.1 });
+    map.flyTo([flyTarget.lat, flyTarget.lon], flyTarget.zoom ?? 7, { duration: 1.1 });
   }, [flyTarget]);
+
+  const unitSuffix = activeLayer === 'local_r2' ? '' : '%';
 
   return (
     <div className="card map-card">
@@ -154,7 +194,7 @@ export const LeafletMap: React.FC<LeafletMapProps> = ({
         style={{ height: '580px', borderRadius: '12px', zIndex: 1 }}
       />
       <div className="map-legend mt-sm" id="map-legend">
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '6px' }}>
           <span className="hint">
             Skala Warna Peta: <strong>{LAYER_LABELS[activeLayer]}</strong>
           </span>
@@ -163,9 +203,9 @@ export const LeafletMap: React.FC<LeafletMapProps> = ({
         <div className="legend-bar mt-xs">
           <span className="legend-grad" />
           <div className="legend-labels">
-            <small>Min: {f2(stats.min)}%</small>
-            <small>Rerata: {f2(stats.mid)}%</small>
-            <small>Max: {f2(stats.max)}%</small>
+            <small>Min: {f2(stats.min)}{unitSuffix}</small>
+            <small>Rerata: {f2(stats.mid)}{unitSuffix}</small>
+            <small>Max: {f2(stats.max)}{unitSuffix}</small>
           </div>
         </div>
       </div>

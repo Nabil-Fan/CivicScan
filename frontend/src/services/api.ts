@@ -1,5 +1,6 @@
 import { SpatialPoint } from '../types/spatial';
-import { StatusResponse, ResultsData, ScientificPaper } from '../types/summary';
+import { StatusResponse, ResultsData, ScientificPaper, PredictSimulationResponse } from '../types/summary';
+import { DatasetResponse } from '../types/dataset';
 
 export async function fetchStatus(): Promise<StatusResponse> {
   const res = await fetch('/api/status');
@@ -24,4 +25,24 @@ export async function fetchPapers(): Promise<ScientificPaper[]> {
   if (!res.ok) throw new Error('Gagal mengambil data paper ilmiah acuan');
   const data = await res.json();
   return data.papers || [];
+}
+
+export async function fetchDataset(): Promise<DatasetResponse> {
+  const res = await fetch('/api/dataset');
+  if (!res.ok) throw new Error('Gagal mengambil data kabupaten');
+  return res.json();
+}
+
+export async function simulatePrediction(
+  x: number,
+  y: number,
+  features: Record<string, number>
+): Promise<PredictSimulationResponse> {
+  const res = await fetch('/api/predict', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ x, y, features }),
+  });
+  if (!res.ok) throw new Error('Gagal menjalankan simulasi prediksi spasial');
+  return res.json();
 }

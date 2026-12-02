@@ -34,7 +34,7 @@ export const MethodologySection: React.FC = () => {
                 <div>
                   <h3 className="h-xs" style={{ color: 'var(--indigo)', marginBottom: '4px' }}>Titik Tolak Pembanding (Benchmark Baseline)</h3>
                   <p style={{ fontSize: '13px', lineHeight: 1.5, color: '#444' }}>
-                    Bagaimana kita bisa menyatakan model GWR lebih unggul jika kita tidak punya standar pembanding? OLS bertindak sebagai garis dasar (*ground baseline*) untuk mengukur berapa persen lonjakan akurasi (R²) dan berapa poin penurunan AICc yang berhasil dicapai.
+                    Bagaimana kita bisa menyatakan Model Lokal (GWR) lebih unggul jika kita tidak punya standar pembanding? Model Global (OLS) bertindak sebagai garis dasar (<em>ground baseline</em>) untuk mengukur lonjakan akurasi (R²) dan penurunan AICc.
                   </p>
                 </div>
               </div>
@@ -46,7 +46,7 @@ export const MethodologySection: React.FC = () => {
                 <div>
                   <h3 className="h-xs" style={{ color: 'var(--indigo)', marginBottom: '4px' }}>Prinsip Parsimoni (Occam&apos;s Razor)</h3>
                   <p style={{ fontSize: '13px', lineHeight: 1.5, color: '#444' }}>
-                    Hukum ilmiah menyatakan: <em>&quot;Jika model yang sederhana sudah cukup menjelaskan realitas, jangan gunakan model yang rumit.&quot;</em> Jika residual OLS sudah acak bersih, memakai GWR adalah kesalahan fatal (*overfitting*). GWR hanya sah dipakai jika OLS terbukti gagal.
+                    Hukum ilmiah menyatakan: <em>&quot;Jika model yang sederhana sudah cukup menjelaskan realitas, jangan gunakan model yang rumit.&quot;</em> Jika residual OLS sudah acak bersih, memakai GWR adalah kesalahan metodologis (<em>overfitting</em>). GWR hanya sah dipakai jika OLS terbukti gagal memodelkan struktur ruang.
                   </p>
                 </div>
               </div>
@@ -83,23 +83,23 @@ export const MethodologySection: React.FC = () => {
 
               <div className="mt-sm" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
                 <div style={{ background: 'white', padding: '14px', borderRadius: '8px', border: '1px solid #e1efe3' }}>
-                  <strong style={{ color: '#1a5323', fontSize: '14px' }}>1. Akurasi Tebakan Lebih Tinggi (R² Melonjak)</strong>
+                  <strong style={{ color: '#1a5323', fontSize: '14px' }}>1. Akurasi In-Sample &amp; Spatial CV Lebih Tinggi</strong>
                   <p style={{ fontSize: '13px', lineHeight: 1.5, marginTop: '4px', color: '#333' }}>
-                    R² naik signifikan dari 0.485 (OLS) ke 0.589 (GWR). Variasi faktor sosioekonomi lokal mampu menjelaskan hampir 60% disparitas pendidikan sarjana.
+                    R² naik +73.4% dari 0.330 (OLS) ke 0.573 (GWR) pada 3.097 kabupaten. Pada uji Spatial 5-Fold Cross-Validation, RMSE out-of-sample GWR (8.131) juga mengungguli OLS (8.435).
                   </p>
                 </div>
 
                 <div style={{ background: 'white', padding: '14px', borderRadius: '8px', border: '1px solid #e1efe3' }}>
-                  <strong style={{ color: '#1a5323', fontSize: '14px' }}>2. Penalti Kompleksitas Lebih Efisien (ΔAICc = -9.97)</strong>
+                  <strong style={{ color: '#1a5323', fontSize: '14px' }}>2. Penalti Kompleksitas Jauh Lebih Efisien (ΔAICc = -858.65)</strong>
                   <p style={{ fontSize: '13px', lineHeight: 1.5, marginTop: '4px', color: '#333' }}>
-                    AICc turun signifikan dari 906.32 ke 896.35. Dalam teori seleksi model (Burnham &amp; Anderson), penurunan mendekati 10 poin adalah bukti kuat bahwa model lokal jauh lebih baik dan tidak overfitting.
+                    AICc turun dari 21.840,79 ke 20.982,14 dan uji sensitivitas memakai kode resmi RUCC_2023 tetap konsisten memenangkan GWR (ΔAICc = -670.62).
                   </p>
                 </div>
 
                 <div style={{ background: 'white', padding: '14px', borderRadius: '8px', border: '1px solid #e1efe3' }}>
-                  <strong style={{ color: '#1a5323', fontSize: '14px' }}>3. Cacat Autokorelasi Terobati (Moran&apos;s I Lenyap)</strong>
+                  <strong style={{ color: '#1a5323', fontSize: '14px' }}>3. Reduksi Autokorelasi 78.4% &amp; Bebas Koliniaritas Lokal</strong>
                   <p style={{ fontSize: '13px', lineHeight: 1.5, marginTop: '4px', color: '#333' }}>
-                    Residual OLS memiliki pola mengelompok (bias ruang p = 0.009). GWR berhasil mengubah residual menjadi acak bersih (Moran&apos;s I = 0.0113, p = 0.327), memenuhi asumsi independensi Gauss-Markov.
+                    Moran&apos;s I residual merosot dari 0.3126 menjadi 0.0675, sementara seluruh 3.097 jendela lokal lolos audit Local Condition Number &lt; 30 (median 11.27, maks 28.88).
                   </p>
                 </div>
               </div>
@@ -119,14 +119,14 @@ export const MethodologySection: React.FC = () => {
                 <div style={{ background: 'white', padding: '14px', borderRadius: '8px', border: '1px solid #fae5df' }}>
                   <strong style={{ color: '#8a1f11', fontSize: '14px' }}>1. Multikolinearitas Lokal (Local Collinearity)</strong>
                   <p style={{ fontSize: '13px', lineHeight: 1.5, marginTop: '4px', color: '#333' }}>
-                    Meskipun variabel bebas aman secara global, di radius lokal sempit dua variabel bisa tiba-tiba berkorelasi tinggi. Hal ini dapat membuat variansi koefisien lokal membengkak (*inflated standard errors*).
+                    Meskipun variabel bebas aman secara global, di radius lokal sempit dua variabel bisa tiba-tiba berkorelasi tinggi dan memicu pembengkakan variansi koefisien (<em>inflated standard errors</em>). CivicScan memantau ini dengan audit Local Condition Number (CN &lt; 30).
                   </p>
                 </div>
 
                 <div style={{ background: 'white', padding: '14px', borderRadius: '8px', border: '1px solid #fae5df' }}>
                   <strong style={{ color: '#8a1f11', fontSize: '14px' }}>2. Efek Batas Wilayah (Edge / Boundary Effects)</strong>
                   <p style={{ fontSize: '13px', lineHeight: 1.5, marginTop: '4px', color: '#333' }}>
-                    Kabupaten yang terletak di tepi negara bagian (misal pesisir laut Atlantik atau perbatasan Florida) hanya memiliki tetangga di satu sisi. Akibatnya estimasi lokal di tepian cenderung memiliki variansi lebih tinggi.
+                    Kabupaten yang terletak di tepi pesisir (misal pantai Atlantik/Pasifik) atau perbatasan luar AS hanya memiliki tetangga di satu sisi. Akibatnya estimasi lokal di tepian cenderung memiliki variansi lebih tinggi.
                   </p>
                 </div>
 
@@ -140,7 +140,7 @@ export const MethodologySection: React.FC = () => {
                 <div style={{ background: 'white', padding: '14px', borderRadius: '8px', border: '1px solid #fae5df' }}>
                   <strong style={{ color: '#8a1f11', fontSize: '14px' }}>4. Tidak Bisa Ekstrapolasi ke Luar Wilayah</strong>
                   <p style={{ fontSize: '13px', lineHeight: 1.5, marginTop: '4px', color: '#333' }}>
-                    Model GWR terlatih di Georgia <strong>tidak bisa digunakan untuk memprediksi daerah di negara bagian lain</strong> (seperti Alabama atau New York) karena bobot spasialnya terikat mutlak pada koordinat lokal.
+                    Model GWR terlatih di domain studi tertentu (misal 48 negara bagian daratan AS) <strong>tidak bisa dipakai untuk memprediksi wilayah di luar poligon pelatihan</strong> (seperti Alaska, Hawaii, atau negara lain seperti Indonesia) karena bobot spasialnya terikat mutlak pada koordinat lokal.
                   </p>
                 </div>
               </div>

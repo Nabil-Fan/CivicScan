@@ -44,9 +44,12 @@ export const HeroCentered: React.FC<HeroCenteredProps> = ({
         </p>
 
         <p className="lead" style={{ margin: '16px auto 0', fontSize: '15.5px', lineHeight: 1.65, maxWidth: '64ch', color: '#2d3748' }}>
-          Apakah satu rumus linier nasional mampu memotret realitas di semua daerah? Melalui data sensus empiris 159 kabupaten, platform{' '}
+          Apakah satu rumus linier nasional mampu memotret realitas capaian sarjana di semua daerah? Melalui data resmi{' '}
+          <strong>Census ACS 2022 &amp; USDA RUCC 2023</strong> di{' '}
+          <strong>{nObs ? nObs.toLocaleString() : '3.097'} kabupaten AS</strong>, platform{' '}
           <strong>CivicScan</strong> menguji akurasi <strong>Geographically Weighted Regression (GWR)</strong> melawan{' '}
-          <strong>Ordinary Least Squares (OLS)</strong> untuk membuktikan bagaimana pembobotan spasial adaptif mengeliminasi bias autokorelasi (Moran&apos;s I) dan membongkar variasi koefisien lokal di lapangan.
+          <strong>Ordinary Least Squares (OLS)</strong> yang dibangun dari nol dengan aljabar NumPy, lengkap dengan{' '}
+          <strong>Spatial 5-Fold CV</strong> dan audit <strong>Local Condition Number</strong>.
         </p>
 
         {/* 3 Pilar Statistik Inti (Center Strip) */}
@@ -62,21 +65,21 @@ export const HeroCentered: React.FC<HeroCenteredProps> = ({
         >
           <div style={{ background: 'white', border: '1px solid rgba(0,0,0,0.08)', borderRadius: '8px', padding: '10px 12px', boxShadow: '0 2px 6px rgba(0,0,0,0.02)' }}>
             <span className="stat-num-sm" style={{ color: 'var(--indigo)', fontSize: '18px' }}>
-              {nObs || 159} Wilayah
+              {(nObs || 3097).toLocaleString()} Wilayah
             </span>
-            <small style={{ fontSize: '11px', fontWeight: 600 }}>Data Sensus Riil</small>
+            <small style={{ fontSize: '11px', fontWeight: 600 }}>Data Bersih 2022-23</small>
           </div>
           <div style={{ background: 'white', border: '1px solid rgba(0,0,0,0.08)', borderRadius: '8px', padding: '10px 12px', boxShadow: '0 2px 6px rgba(0,0,0,0.02)' }}>
             <span className="stat-num-sm" style={{ color: 'var(--indigo)', fontSize: '18px' }}>
-              {target || 'PctBach'}
+              % Sarjana (S1+)
             </span>
-            <small style={{ fontSize: '11px', fontWeight: 600 }}>Target: % Sarjana</small>
+            <small style={{ fontSize: '11px', fontWeight: 600 }}>Target: {target || 'Pct_Bachelor_Degree'}</small>
           </div>
           <div style={{ background: '#fcfbf5', border: '1px solid rgba(198,138,7,0.3)', borderRadius: '8px', padding: '10px 12px', boxShadow: '0 2px 6px rgba(0,0,0,0.02)' }}>
             <span className="stat-num-sm text-gold" style={{ fontSize: '18px' }}>
-              {deltaAicc ? deltaAicc.toFixed(2) : '-9.97'}
+              {deltaAicc ? deltaAicc.toFixed(2) : '-858.65'}
             </span>
-            <small style={{ fontSize: '11px', fontWeight: 700, color: '#92400e' }}>Δ AICc (GWR Menang)</small>
+            <small style={{ fontSize: '11px', fontWeight: 700, color: '#92400e' }}>Δ AICc (Lokal GWR Unggul)</small>
           </div>
         </div>
 

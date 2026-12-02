@@ -1,65 +1,77 @@
 import { SpatialPoint, PinpointDiagnosis } from '../types/spatial';
-import { f1, f2, f3, f4 } from './formatters';
+import { f1, f2, f3 } from './formatters';
 
-export const GLOBAL_OLS_BETAS = {
-  Intercept: 23.8546,
-  PctPov: -0.3458,
-  PctBlack: 0.0583,
-  PctRural: -0.1114,
+export const DEFAULT_OLS_BETAS: Record<string, number> = {
+  Intercept: 41.8004,
+  Pct_Poverty: -0.5762,
+  Rurality_Score: -0.1632,
+  Unemployment_Rate: -0.2381,
 };
 
-export function generatePinpointDiagnosis(p: SpatialPoint): PinpointDiagnosis {
+export const VARIABLE_LABELS: Record<string, { label: string; short: string; unit: string }> = {
+  Intercept: { label: 'Intersep Dasar (Konstanta)', short: 'Intersep', unit: '' },
+  Pct_Bachelor_Degree: { label: 'Lulusan Sarjana S1+ (%)', short: 'Sarjana', unit: '%' },
+  Pct_Poverty: { label: 'Kemiskinan Keluarga (%)', short: 'Pov', unit: '%' },
+  Rurality_Score: { label: 'Skor Ruralitas Resmi (0-100)', short: 'Rural', unit: '' },
+  Unemployment_Rate: { label: 'Tingkat Pengangguran (%)', short: 'Unemp', unit: '%' },
+};
+
+export function generatePinpointDiagnosis(
+  p: SpatialPoint,
+  olsBetas: Record<string, number> = DEFAULT_OLS_BETAS
+): PinpointDiagnosis {
   const errOls = Math.abs(p.observed - p.pred_ols);
   const errGwr = Math.abs(p.observed - p.pred_gwr);
-  const diff = errOls - errGwr; // positive: GWR has smaller error (more accurate)
+  const diff = errOls - errGwr;
   const pctGain = errOls > 0.01 ? Math.max(0, ((errOls - errGwr) / errOls) * 100) : 0;
   const pctOlsGain = errGwr > 0.01 ? Math.max(0, ((errGwr - errOls) / errGwr) * 100) : 0;
 
-  const rural = p.features?.PctRural ?? 0;
+  const pov = p.features?.Pct_Poverty ?? 0;
+  const ruralScore = p.features?.Rurality_Score ?? 50;
+  const unemp = p.features?.Unemployment_Rate ?? 0;
   const localR2 = p.local_r2 ?? 0;
 
-  const bRuralLocal = p.local_betas?.PctRural ?? GLOBAL_OLS_BETAS.PctRural;
-  const bIntLocal = p.local_betas?.Intercept ?? GLOBAL_OLS_BETAS.Intercept;
+  const bPovGlobal = olsBetas.Pct_Poverty ?? DEFAULT_OLS_BETAS.Pct_Poverty;
+  const bPovLocal = p.local_betas?.Pct_Poverty ?? bPovGlobal;
+  const bIntGlobal = olsBetas.Intercept ?? DEFAULT_OLS_BETAS.Intercept;
+  const bIntLocal = p.local_betas?.Intercept ?? bIntGlobal;
 
   let winner: 'gwr' | 'ols' | 'tie' = 'tie';
   let badgeClass = 'badge-winner-tie';
-  let badgeText = `Model Berimbang (Selisih ±${f2(Math.abs(diff))}%)`;
+  let badgeText = `Model Berimbang (±${f2(Math.abs(diff))}%)`;
   let headline = '';
   let reason = '';
 
   if (diff > 0.25) {
     winner = 'gwr';
     badgeClass = 'badge-winner-gwr';
-    badgeText = `GWR Lebih Presisi (+${f1(pctGain)}%)`;
+    badgeText = `Galat GWR ${f1(pctGain)}% Lebih Kecil`;
 
-    if (p.name.includes('Fulton') || p.name.includes('Atlanta') || (rural < 10 && p.observed > 25)) {
-      headline = 'Kawasan Aglomerasi Metropolitan & Pasar Kerja Inovasi';
-      reason = `GWR unggul mutlak karena menangkap efek aglomerasi perkotaan. Model OLS meratakan rumus ke seluruh negara bagian sehingga salah tebak sebesar ${f2(errOls)}%. GWR secara adaptif meningkatkan Intersep lokal menjadi ${f2(bIntLocal)} (vs OLS 23.85), mengkompensasi tingginya daya tarik lapangan kerja sarjana dan konsentrasi perguruan tinggi di Atlanta.`;
-    } else if (p.name.includes('Clarke') || p.name.includes('Athens') || p.observed > 30) {
-      headline = 'Kawasan Kampus Universitas (Konsentrasi Intelektual)';
-      reason = `GWR unggul telak karena menangkap keberadaan University of Georgia. OLS memproyeksikan angka sarjana rendah akibat kemiskinan semu kalangan mahasiswa, sedangkan GWR membaca densitas spasial sarjana lokal yang sesungguhnya sehingga selisih galat terpangkas menjadi ±${f2(errGwr)}% saja.`;
-    } else if (p.name.includes('Whitfield') || (rural < 30 && p.observed < 12)) {
-      headline = 'Sentra Industri Manufaktur & Tenaga Kerja Pabrik';
-      reason = `GWR unggul karena membaca karakter ekonomi manufaktur lokal (industri karpet). OLS salah mengira kawasan urban otomatis didominasi sarjana, sedangkan GWR menyesuaikan bobot lokal dengan realitas tingginya penyerapan lulusan vokasi/SMA di sektor pabrik.`;
-    } else if (rural > 80) {
-      headline = 'Wilayah Pedesaan / Pelosok Terisolasi (Hambatan Geografis)';
-      reason = `GWR unggul karena memperhitungkan jarak spasial terhadap perguruan tinggi di pelosok. Koefisien lokal pedesaan bergeser menjadi ${f4(bRuralLocal)}, mengeliminasi galat OLS yang terlalu optimis menyamaratakan akses pendidikan pedalaman dengan perkotaan.`;
+    if (p.pred_ols < 0) {
+      headline = 'Kegagalan Ekstrapolasi Linier OLS (Prediksi Minus Mustahil)';
+      reason = `Model Global (OLS) memaksakan garis tren nasional sehingga memprediksi angka negatif mustahil (${f2(p.pred_ols)}%) di wilayah miskin/pelosok. Model Lokal (GWR) menyesuaikan tetangga sekitar agar prediksi realistis (${f2(p.pred_gwr)}% vs riil ${f2(p.observed)}%).`;
+    } else if (ruralScore <= 25 && p.observed >= 45) {
+      headline = 'Koridor Metropolitan & Sentra Penyerapan Tenaga Ahli';
+      reason = `GWR menangkap efek aglomerasi perkotaan dan konsentrasi industri pengetahuan (Local R² = ${f3(localR2)}). Intersep lokal bergeser ke ${f2(bIntLocal)} (vs OLS ${f2(bIntGlobal)}) sehingga galat terpangkas ${f1(pctGain)}%.`;
+    } else if (ruralScore >= 50 && p.observed >= 40) {
+      headline = 'Wilayah Non-Metro dengan Ekonomi Berpendidikan Tinggi';
+      reason = `Meski memiliki skor ruralitas ${f1(ruralScore)}, wilayah ini mencatat ${f1(p.observed)}% lulusan sarjana (misal sentra riset, wisata pegunungan, atau kampus). GWR membaca pola klaster lokal dengan memangkas galat ${f1(pctGain)}%.`;
     } else {
       headline = 'Keunggulan Variasi Spasial Lokal (Non-Stasioneritas Nyata)';
-      reason = `GWR lebih akurat karena elastisitas kemiskinan dan demografi di kabupaten ini berbeda secara signifikan dari rata-rata negara bagian. Pembobotan spasial tetangga terdekat berhasil memangkas error OLS sebesar ${f1(pctGain)}% (Akurasi lokal R² = ${f3(localR2)}).`;
+      reason = `Sensitivitas kemiskinan lokal (${f2(bPovLocal)} vs global ${f2(bPovGlobal)}) dan pengangguran (${f1(unemp)}%) di sini berbeda dari rata-rata AS. GWR memangkas galat sebesar ${f1(pctGain)}% (Local R² = ${f3(localR2)}).`;
     }
   } else if (diff < -0.25) {
     winner = 'ols';
     badgeClass = 'badge-winner-ols';
-    badgeText = `OLS Lebih Presisi (+${f2(Math.abs(diff))}%)`;
-    headline = 'Wilayah Karakter Rata-Rata (Sesuai Tren Garis Makro Global)';
-    reason = `Model Biasa (OLS) lebih unggul di titik ini karena kombinasi sosioekonomi kabupaten ini berada tepat di garis tren rata-rata seluruh negara bagian (mendekati nilai tengah X̄, Ȳ). Pada kondisi di mana hubungan variabel bersifat homogen dan stasioner, regresi global OLS meminimalkan kuadrat galat secara optimal tanpa terdistorsi oleh variansi lokal tetangga terdekat.`;
+    badgeText = `OLS Lebih Dekat (selisih ${f2(Math.abs(diff))} poin)`;
+    headline = 'Wilayah Berkarakter Rata-Rata (Sesuai Tren Global)';
+    reason = `Model Global (OLS) sedikit lebih dekat di titik ini karena profil kemiskinan (${f1(pov)}%), ruralitas (${f1(ruralScore)}), dan pengangguran (${f1(unemp)}%) sejajar dengan garis tren rata-rata AS.`;
   } else {
     winner = 'tie';
     badgeClass = 'badge-winner-tie';
-    badgeText = `Model Berimbang (Selisih ±${f2(Math.abs(diff))}%)`;
-    headline = 'Karakteristik Spasial Bersifat Stasioner / Netral';
-    reason = `Kedua model menghasilkan akurasi yang sebanding (selisih galat ≤ 0.25%) karena parameter lokal GWR di titik ini hampir identik dengan garis lurus OLS global. Tidak terdapat anomali geografis ekstrem yang membuat model lokal menyimpang dari tren makro.`;
+    badgeText = `Selisih Tipis (≤ ${f2(Math.abs(diff))} poin)`;
+    headline = 'Kesepakatan Prediksi Lokal & Global (Zona Seimbang)';
+    reason = `Baik Model Global (OLS) maupun Model Lokal (GWR) menghasilkan prediksi hampir identik (beda kurang dari 0.25 poin).`;
   }
 
   return {

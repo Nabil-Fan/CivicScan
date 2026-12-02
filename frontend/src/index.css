@@ -33,8 +33,10 @@ h1, h2, h3, p, ol, ul, dl { margin: 0; }
 .h-sm { font: 400 32px/1 var(--f-display); letter-spacing: .043em; color: var(--indigo); text-transform: uppercase; }
 .h-xs { font: 400 24px/1.1 var(--f-display); letter-spacing: .06em; color: var(--indigo); text-transform: uppercase; margin-bottom: 12px; }
 .script { font: 500 clamp(24px, 2.8vw, 36px)/1.2 var(--f-script); color: var(--indigo); margin-top: 8px; }
-.lead { max-width: 64ch; margin-top: 16px; margin-inline: auto; }
-.narrow { max-width: 70ch; margin-bottom: 24px; }
+.lead { max-width: 64ch; margin-top: 16px; margin-left: 0; margin-right: auto; text-align: left; }
+.hero-slim .lead { margin-left: 0; margin-right: auto; text-align: left; }
+.hero-centered .lead, .hero-centered .lead.narrow, .text-center .lead { margin-inline: auto; text-align: center; }
+.narrow { max-width: 70ch; margin-bottom: 24px; margin-left: 0; margin-right: auto; text-align: left; }
 .label { font: 500 12px/1.6 var(--f-label); letter-spacing: .2em; text-transform: uppercase; color: var(--indigo); }
 .hint { font-size: 13px; line-height: 1.5; margin-top: 12px; }
 .on-band { color: var(--white); }

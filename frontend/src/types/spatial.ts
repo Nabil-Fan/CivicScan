@@ -1,21 +1,16 @@
-export interface LocalBetas {
-  Intercept: number;
-  PctPov: number;
-  PctBlack: number;
-  PctRural: number;
-  [key: string]: number;
-}
+export type LocalBetas = Record<string, number>;
 
-export interface SpatialFeatures {
-  PctPov: number;
-  PctBlack: number;
-  PctRural: number;
-  [key: string]: number;
-}
+export type SpatialFeatures = Record<string, number>;
 
 export interface SpatialPoint {
   id: number;
   name: string;
+  pop?: number;
+  adult_pop?: number;
+  median_income?: number;
+  rucc?: number;
+  omb?: string;
+  region_type?: string;
   lat: number;
   lon: number;
   x: number;
@@ -27,6 +22,7 @@ export interface SpatialPoint {
   resid_gwr: number;
   features: SpatialFeatures;
   local_r2: number;
+  local_cn?: number;
   local_betas: LocalBetas;
 }
 
