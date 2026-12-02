@@ -77,6 +77,9 @@ class TestAppAPI(unittest.TestCase):
         self.assertIn("moran", data)
         self.assertIn("anova", data)
         self.assertIn("comparison", data)
+        self.assertIn("point_comparison", data)
+        self.assertNotIn("residuals", data["ols"])
+        self.assertNotIn("residuals", data["gwr"])
 
     def test_api_spatial_points(self):
         resp = self.client.get("/api/spatial-points")
@@ -92,6 +95,9 @@ class TestAppAPI(unittest.TestCase):
         self.assertIn("pred_ols", p0)
         self.assertIn("pred_gwr", p0)
         self.assertIn("local_betas", p0)
+        self.assertIn("pop", p0)
+        self.assertIn("rucc", p0)
+        self.assertIn("region_type", p0)
 
     def test_api_papers(self):
         resp = self.client.get("/api/papers")
@@ -104,12 +110,12 @@ class TestAppAPI(unittest.TestCase):
 
     def test_api_predict_valid(self):
         payload = {
-            "x": 941396.6,
-            "y": 3521764.0,
+            "x": 1071000.0,
+            "y": 1245000.0,
             "features": {
-                "PctPov": 20.0,
-                "PctBlack": 15.0,
-                "PctRural": 50.0
+                "Pct_Poverty": 12.5,
+                "Rurality_Score": 15.0,
+                "Unemployment_Rate": 5.3
             }
         }
         resp = self.client.post("/api/predict", json=payload)
@@ -123,12 +129,54 @@ class TestAppAPI(unittest.TestCase):
 
     def test_api_predict_missing_coords(self):
         payload = {
-            "features": {"PctPov": 20.0}
+            "features": {"Pct_Poverty": 12.5}
         }
         resp = self.client.post("/api/predict", json=payload)
         self.assertEqual(resp.status_code, 400)
         data = resp.get_json()
         self.assertIn("error", data)
+
+    def test_api_dataset(self):
+        resp = self.client.get("/api/dataset")
+        self.assertEqual(resp.status_code, 200)
+        data = resp.get_json()
+        self.assertEqual(data["total"], 3097)
+        self.assertIn("summary", data)
+        self.assertIn("records", data)
+        self.assertEqual(len(data["records"]), 3097)
+        r0 = data["records"][0]
+        self.assertIn("County_Name", r0)
+        self.assertIn("State_Abbr", r0)
+        self.assertIn("Region_Type", r0)
+        self.assertIn("Pct_Bachelor_Degree", r0)
+        self.assertIn("Unemployment_Rate", r0)
+
+    def test_api_download_dataset(self):
+        resp = self.client.get("/api/download-dataset")
+        self.assertEqual(resp.status_code, 200)
+        self.assertIn(b"County_Name", resp.data)
+        self.assertIn(b"FIPS_Code", resp.data)
+        self.assertIn(b"Pct_Bachelor_Degree", resp.data)
+        resp.close()
+
+    def test_api_download_raw_datasets(self):
+        for key, token in [
+            ("education", b"pct_bachelors_or_higher"),
+            ("poverty", b"pct_poverty"),
+            ("inequality", b"unemployment_rate"),
+            ("rurality", b"rurality_score"),
+            ("rucc2023", b"RUCC_2023"),
+            ("gazetteer", b"ALAND_SQMI"),
+        ]:
+            resp = self.client.get(f"/api/download-raw/{key}")
+            self.assertEqual(resp.status_code, 200)
+            self.assertIn(token, resp.data)
+            resp.close()
+
+    def test_get_dataset_page(self):
+        resp = self.client.get("/dataset")
+        self.assertEqual(resp.status_code, 200)
+        resp.close()
 
 
 if __name__ == "__main__":
