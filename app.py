@@ -17,7 +17,10 @@ import re
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-import joblib
+try:
+    import joblib
+except ImportError:  # opsional; pipeline utama memakai models_bundle.npz murni NumPy
+    joblib = None
 import numpy as np
 import pandas as pd
 from flask import Flask, abort, jsonify, render_template, request, send_file, send_from_directory
@@ -31,12 +34,33 @@ _cache: Dict[str, Any] = {"mtime": None, "bundle": None}
 
 
 def get_bundle() -> Optional[Dict[str, Any]]:
-    """Muat models.joblib; muat ulang otomatis jika file berubah."""
-    if not P.MODELS_PATH.exists():
-        return None
-    m = P.MODELS_PATH.stat().st_mtime
+    """Muat models_bundle.npz murni NumPy; muat ulang otomatis jika file berubah."""
+    npz_path = P.MODELS_PATH
+    if not npz_path.exists():
+        legacy_joblib = P.RESULTS_DIR / "models.joblib"
+        if joblib is None or not legacy_joblib.exists():
+            return None
+        m = legacy_joblib.stat().st_mtime
+        if _cache["mtime"] != m:
+            _cache.update(bundle=joblib.load(legacy_joblib), mtime=m)
+        return _cache["bundle"]
+
+    m = npz_path.stat().st_mtime
     if _cache["mtime"] != m:
-        _cache.update(bundle=joblib.load(P.MODELS_PATH), mtime=m)
+        data = np.load(npz_path, allow_pickle=False)
+        feature_names = [str(f) for f in data["feature_names"].tolist()]
+        target_name = str(data["target_name"][0])
+        bundle = {
+            "spec": {"target": target_name, "features": feature_names},
+            "ols_params": data["ols_params"],
+            "gwr_bw": float(data["gwr_bw"][0]),
+            "gwr_kernel": "bisquare",
+            "gwr_adaptive": True,
+            "coords": data["coords"],
+            "X": data["X"],
+            "y": data["y"].reshape((-1, 1)),
+        }
+        _cache.update(bundle=bundle, mtime=m)
     return _cache["bundle"]
 
 
@@ -145,6 +169,13 @@ def cara_kerja():
     return render_template("cara_kerja.html", page="cara-kerja")
 
 
+@app.route("/dataset")
+def dataset():
+    if not request.args.get("legacy") and FRONTEND_DIST.exists() and (FRONTEND_DIST / "index.html").exists():
+        return send_from_directory(FRONTEND_DIST, "index.html")
+    return render_template("index.html", page="dataset")
+
+
 # --------------------------------------------------------------------------- REST API
 @app.route("/api/status")
 def api_status():
@@ -193,6 +224,64 @@ def download_latex():
     if not tex_path.exists():
         abort(404)
     return send_file(tex_path, as_attachment=True, download_name="ols_vs_gwr_table.tex")
+
+
+@app.route("/api/dataset")
+def api_dataset():
+    csv_path = P.DEFAULT_DATASET
+    df = pd.read_csv(csv_path)
+    records = df.to_dict(orient="records")
+
+    region_counts = df["Region_Type"].value_counts().to_dict() if "Region_Type" in df.columns else {}
+    omb_counts = df["OMB_Designation"].value_counts().to_dict() if "OMB_Designation" in df.columns else {}
+    summary = {
+        "total_count": len(df),
+        "states_count": int(df["State_Abbr"].nunique()),
+        "total_population": int(df["Population_ACS2022"].sum()),
+        "avg_bachelor": round(float(df["Pct_Bachelor_Degree"].mean()), 2),
+        "min_bachelor": round(float(df["Pct_Bachelor_Degree"].min()), 2),
+        "max_bachelor": round(float(df["Pct_Bachelor_Degree"].max()), 2),
+        "avg_poverty": round(float(df["Pct_Poverty"].mean()), 2),
+        "min_poverty": round(float(df["Pct_Poverty"].min()), 2),
+        "max_poverty": round(float(df["Pct_Poverty"].max()), 2),
+        "avg_rurality": round(float(df["Rurality_Score"].mean()), 2),
+        "min_rurality": round(float(df["Rurality_Score"].min()), 2),
+        "max_rurality": round(float(df["Rurality_Score"].max()), 2),
+        "avg_unemployment": round(float(df["Unemployment_Rate"].mean()), 2),
+        "min_unemployment": round(float(df["Unemployment_Rate"].min()), 2),
+        "max_unemployment": round(float(df["Unemployment_Rate"].max()), 2),
+        "metro_omb_count": int(omb_counts.get("Metropolitan", 0)),
+        "nonmetro_omb_count": int(omb_counts.get("Nonmetro", 0)),
+        "urban_count": int(region_counts.get("Metropolitan (Urban)", 0)),
+        "suburban_count": int(region_counts.get("Sub-Urban", 0)),
+        "mixed_count": int(region_counts.get("Transisi (Mixed)", 0)),
+        "rural_count": int(region_counts.get("Pedesaan (Rural)", 0)) + int(region_counts.get("Pelosok (Very Rural)", 0)),
+    }
+    return jsonify(total=len(records), summary=summary, records=records)
+
+
+@app.route("/api/download-dataset")
+def download_dataset():
+    return send_file(P.DEFAULT_DATASET, as_attachment=True, download_name="us_counties_education_2023.csv")
+
+
+@app.route("/api/download-raw/<dataset_key>")
+def download_raw_file(dataset_key: str):
+    allowed = {
+        "education": "acs2022_education_by_county_raw.csv",
+        "poverty": "acs2022_poverty_by_county_raw.csv",
+        "inequality": "acs2022_inequality_master_raw.csv",
+        "rucc2023": "usda_rucc_2023_raw.csv",
+        "rurality": "county_rurality_2023_raw.csv",
+        "gazetteer": "2023_Gaz_counties_national.txt",
+    }
+    fname = allowed.get(dataset_key)
+    if not fname:
+        abort(404)
+    raw_path = P.DATA_DIR / "raw" / fname
+    if not raw_path.exists():
+        abort(404)
+    return send_file(raw_path, as_attachment=True, download_name=fname)
 
 
 @app.route("/api/predict", methods=["POST"])
@@ -311,7 +400,7 @@ def predict():
         global_betas_ols=ols_beta_breakdown,
         features_used={fn: float(x_arr[i]) for i, fn in enumerate(feature_names)},
         target_name=spec["target"],
-        interpretation=f"Pada titik ({x_val:.1f}, {y_val:.1f}), Model GWR menghasilkan estimasi {pred_gwr:.2f} ({'+' if delta_pred >= 0 else ''}{delta_pred:.2f} dibanding Model Biasa) karena memperhitungkan karakteristik spasial lokal."
+        interpretation=f"Pada titik ({x_val:.1f}, {y_val:.1f}), Model Lokal (GWR) menghasilkan prediksi {pred_gwr:.2f}% ({'+' if delta_pred >= 0 else ''}{delta_pred:.2f} poin dibanding Model Global OLS {pred_ols:.2f}%) karena menyesuaikan pembobot spasial sekitar."
     )
 
 

@@ -1,29 +1,47 @@
 # 22 Peer-Reviewed Academic Papers: Comparative Analysis of OLS vs. GWR
 
-Kompilasi 22 paper ilmiah bereputasi internasional (Elsevier, Wiley, Springer, Taylor & Francis, ASCE, MDPI) yang menjadi acuan standar metodologis dalam membandingkan **Model Biasa (Ordinary Least Squares / OLS)** dengan **Model Geographically Weighted Regression (GWR)** pada bidang infrastruktur jalan, keselamatan lalu lintas, fasilitas perkotaan, dan analisis spasial.
+Kompilasi 22 publikasi ilmiah bereputasi internasional (Wiley, Elsevier, Springer, Taylor & Francis, ASCE) yang menjadi rujukan metodologis perbandingan **Model Global (Ordinary Least Squares / OLS)** dengan **Model Lokal (Geographically Weighted Regression / GWR)**. Daftar ini mencakup karya teori & diagnostik inti GWR (#1, #2, #7, #12, #14, #16, #21, #22) serta 14 studi empiris komparasi GWR vs OLS lintas domain sebagai pembanding konsistensi pola hasil.
 
 ---
 
 ## Ringkasan Matriks Komparasi Utama dalam Literatur
 
-Secara konsisten di seluruh literatur, perbandingan OLS vs. GWR dievaluasi melalui 4 pilar metrik:
-1. **Koefisien Determinasi ($R^2$ / Adjusted $R^2$)**: GWR konsisten menghasilkan peningkatan $R^2$ (peningkatan varians yang dapat dijelaskan sebesar 15% – 40% dibanding OLS).
-2. **Akaike Information Criterion (AIC / AICc)**: Penurunan nilai $\Delta \text{AICc} > 3$ mengindikasikan bahwa GWR secara statistik jauh lebih parsimonius dan fit dibanding OLS global.
-3. **Uji Moran's I pada Residual**: Residual OLS menunjukkan nilai Moran's I yang positif dan signifikan ($p < 0.05$), membuktikan adanya bias autokorelasi spasial. GWR berhasil mereduksi Moran's I mendekati nol ($p > 0.05$), membuktikan hilangnya bias spasial.
-4. **Uji F / ANOVA Non-Stasioneritas**: Membuktikan bahwa koefisien lokal $\beta_k(u_i, v_i)$ bervariasi secara signifikan antar wilayah geografis.
+Secara konsisten di seluruh literatur (dan diperluas dalam implementasi NumPy murni di `spatial_gwr_ml/`), perbandingan OLS vs. GWR dievaluasi melalui pilar berikut:
+1. **Koefisien Determinasi ($R^2$ / Adjusted $R^2$)**: GWR konsisten menghasilkan peningkatan proporsi varians terjelaskan ($R^2$) dibanding OLS global (di CivicScan: $0.3303 \rightarrow 0.5728$, relatif $+73.4\%$).
+2. **Corrected Akaike Information Criterion ($\text{AICc}$)**: Penurunan $\Delta \text{AICc} < -3$ mengonfirmasi GWR lebih parsimonius pada parameter efektif ($\text{ENP}$) dibanding OLS (di CivicScan: $\Delta\text{AICc} = -858.65$). *(Catatan literatur: BIC cenderung menghukum model local smoothing ber-ENP besar, sehingga AICc dan Spatial CV dijadikan acuan utama).*
+3. **Uji Moran's I pada Residual**: Residual OLS menunjukkan Moran's I positif signifikan ($p < 0.05$). GWR menekan autokorelasi spasial mendekati nol; pada studi ukuran kecil sering mencapai $p > 0.05$, sedangkan pada sampel nasional besar ($N = 3,097$) CivicScan mencatat reduksi $78.4\%$ ($0.3126 \rightarrow 0.0675$).
+4. **Uji F / ANOVA Non-Stasioneritas & Validasi Tambahan**: Membuktikan variasi koefisien lokal $\beta_k(u_i, v_i)$ secara signifikan ($F = 6.602, p < 0.0001$), diperkuat di CivicScan dengan **Local Condition Number (CN &lt; 30)** dan **5-Fold Spatial Block CV**.
+
+---
+
+## 3 Paper Acuan Fondasi Paling Utama dalam CivicScan
+
+Dari total 22 rujukan, terdapat **3 karya kanonikal yang menjadi pilar inti mutlak** metodologi, inspirasi dataset pendidikan tinggi AS, dan perumusan algoritma murni NumPy di CivicScan:
+
+1. **Kanonikal Metodologi & Inspirasi Benchmark Pendidikan**:
+   - **Karya**: Fotheringham, A. S., Brunsdon, C., & Charlton, M. (2002) — *Geographically Weighted Regression: The Analysis of Spatially Varying Relationships*, John Wiley & Sons.
+   - **Peran Kunci**: Buku teks standar emas GWR. Studi kasus benchmark kelulusan sarjana 159 kabupaten Georgia di Bab 5 menjadi titik awal CivicScan sebelum diperluas ke **3.097 kabupaten daratan AS (Census ACS 2022 & USDA RUCC 2023)** (`Pct_Bachelor_Degree` vs `Pct_Poverty`, `Rurality_Score`, `Unemployment_Rate`), lengkap dengan **Adaptive Bi-square Kernel** dan seleksi bandwidth **Golden Section AICc**.
+
+2. **Penemu Teori Matematika & Pembuktian Cacat OLS Global**:
+   - **Karya**: Brunsdon, C., Fotheringham, A. S., & Charlton, M. E. (1996) — *Geographically Weighted Regression: A Method for Exploring Spatial Nonstationarity*, Geographical Analysis, 28(4), 281–298.
+   - **Peran Kunci**: Paper pendiri yang menurunkan estimator lokal $\hat{\beta}(u,v) = (X^T W(u,v) X)^{-1} X^T W(u,v) Y$, membuktikan bias OLS saat non-stasioneritas spasial terjadi, serta merumuskan uji signifikansi ANOVA F-Test. Seluruh formulasi tersebut diimplementasikan ulang dari nol di `spatial_gwr_ml/spatial_models.py`.
+
+3. **Referensi Spesifikasi Algoritma AICc, ENP, & Diagnostik Lokal (Diimplementasikan Ulang dari Nol)**:
+   - **Karya**: Oshan, T. M., Li, Z., Kang, W., Wolf, L. J., & Fotheringham, A. S. (2019) — *mgwr: A Python implementation of multiscale geographically weighted regression*, ISPRS Int. J. Geo-Inf, 8(6), 269.
+   - **Peran Kunci**: Referensi formal formulasi hat-matrix trace (`ENP = tr(S)`), perhitungan AICc Fotheringham, dan audit **Local Condition Number (CN)** berbasis SVD. Di CivicScan, spesifikasi matematis ini ditulis **mandiri dengan NumPy** (tanpa memanggil paket `mgwr` secara hitam-kotak) serta dipercepat dengan kontraksi matriks vektorisasi mengikuti prinsip skalabilitas Li dkk. (2020) (#22).
 
 ---
 
 ## Daftar Lengkap 22 Paper Acuan
 
-### 1. Brunsdon, Fotheringham, & Charlton (1996) — *Paper Penemu GWR*
+### 1. Brunsdon, Fotheringham, & Charlton (1996) — *Paper Penemu Teori GWR*
 - **Judul**: *Geographically Weighted Regression: A Method for Exploring Spatial Nonstationarity*
 - **Penulis**: Chris Brunsdon, A. Stewart Fotheringham, Martin E. Charlton
 - **Jurnal**: *Geographical Analysis*, Vol. 28, No. 4, Hal. 281–298.
 - **DOI**: [10.1111/j.1538-4632.1996.tb00936.x](https://doi.org/10.1111/j.1538-4632.1996.tb00936.x)
 - **Fokus**: Formulasi matematis pertama GWR vs OLS; memperkenalkan spatial weighting kernel dan uji non-stasioneritas lokal.
 
-### 2. Fotheringham, Brunsdon, & Charlton (2002) — *Buku Teks Kanonikal*
+### 2. Fotheringham, Brunsdon, & Charlton (2002) — *Buku Teks Kanonikal & Benchmark Dataset Asli*
 - **Judul**: *Geographically Weighted Regression: The Analysis of Spatially Varying Relationships*
 - **Penulis**: A. Stewart Fotheringham, Chris Brunsdon, Martin Charlton
 - **Penerbit**: *John Wiley & Sons*, Chichester, UK. (ISBN: 978-0-471-49616-8).
@@ -57,12 +75,12 @@ Secara konsisten di seluruh literatur, perbandingan OLS vs. GWR dievaluasi melal
 - **DOI**: [10.1016/j.tranpol.2013.12.001](https://doi.org/10.1016/j.tranpol.2013.12.001)
 - **Komparasi**: Evaluasi dampak infrastruktur Bus Rapid Transit (BRT); OLS mengabaikan heterogenitas lokal sementara GWR menangkap variasi spasial koefisien aksesibilitas.
 
-### 7. Oshan, Li, Kang, Wolf, & Fotheringham (2019)
+### 7. Oshan, Li, Kang, Wolf, & Fotheringham (2019) — *Referensi Formulasi ENP, AICc, & Local CN*
 - **Judul**: *mgwr: A Python implementation of multiscale geographically weighted regression for investigating spatial heterogeneity and scale*
 - **Penulis**: Taylor M. Oshan, Ziqi Li, Wei Kang, Levi J. Wolf, A. Stewart Fotheringham
 - **Jurnal**: *ISPRS International Journal of Geo-Information*, Vol. 8, No. 6, Hal. 269.
 - **DOI**: [10.3390/ijgi8060269](https://doi.org/10.3390/ijgi8060269)
-- **Fokus**: Dokumentasi resmi pustaka Python `mgwr` yang digunakan dalam pipeline CivicScan.
+- **Fokus**: Menetapkan spesifikasi formal perhitungan derajat bebas efektif (ENP), AICc Fotheringham, dan Local Condition Number (SVD) yang diimplementasikan ulang dari nol berbasis NumPy pada `spatial_gwr_ml/spatial_models.py`.
 
 ### 8. Tu & Xia (2008)
 - **Judul**: *Examining spatially varying relationships between land use and water quality using geographically weighted regression*
